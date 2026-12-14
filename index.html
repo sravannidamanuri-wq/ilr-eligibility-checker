@@ -14,6 +14,14 @@ button:disabled,button.go:disabled{background:#eef2f4;color:#566775;cursor:not-a
 <div id=recordBar hidden class=share><div class="line hint"><strong id=sync role=status></strong><button id=retry hidden onclick="schedule(true)">Retry</button><button onclick="withdraw()">Delete saved report</button></div></div><section><article id=card><nav id=steps></nav><div class=pad id=fields></div><div class="line actions" id=actions></div></article>
 <aside><div class=banner><svg id=sky viewBox="0 0 600 254"></svg><div class=tag>Your assessment</div><h2 id=statusText>Awaiting details</h2></div><div id=summaryBox class="pad data" aria-live=polite></div></aside></section>
 <div id=result tabindex=-1></div>
+<article hidden id=feedback class="share pad" style="margin:20px 0">
+<div class=tag>Optional feedback</div>
+<h2><label for=question>What did your report leave unanswered?</label></h2>
+<p id=qHelp>Send one question to help us improve the checker. The checker owner can review it with your report until the report expires after 30 days. We cannot reply individually.</p>
+<p><small>Leave out names, contact details, reference numbers and sensitive personal information. Maximum 500 characters.</small></p>
+<textarea id=question rows=4 maxlength=500 aria-describedby=qHelp placeholder="For example, how would a change of employer affect my result?" style="width:100%;resize:vertical;font:inherit;padding:12px;border:1px solid #8098a3;border-radius:9px;box-sizing:border-box"></textarea>
+<button class=go id=sendQuestion type=button onclick="submitQuestion()">Send question</button>
+<p id=qStatus role=status></p></article>
 <details id=rules><summary>Rules and official sources</summary>
 <p>Checked 14 December 2026. The application date determines which rules this estimate uses. Later changes may affect future applications.</p>
 <p><a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-skilled-worker" target=_blank>Appendix Skilled Worker</a> · SW 19–25, including SW 24.3 salary rows and SW 22A English.</p>
@@ -27,6 +35,15 @@ const service='https://ilr-workspace-k73p.mintycuckoo3.chatgpt.site'
 const online=typeof location!=='undefined'&&location.protocol==='https:'&&[service,'https://sravannidamanuri-wq.github.io'].includes(location.origin)
 let session=null,saveTimer
 function message(t){let box=document.getElementById('sync');if(box)box.textContent=t}
+function submitQuestion(){
+ const value=document.getElementById('question').value.trim()
+ const status=document.getElementById('qStatus')
+ if(!value||value.length>500){status.textContent='Enter a question of up to 500 characters.';return}
+ if(!session||!a.consent||!show||!gate()||!collectReport()){status.textContent='Complete the check and confirm consent first.';return}
+ session.question=value
+ status.textContent='Sending question…'
+ schedule(true)
+}
 function newSession(){
  return {token:Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join(''),rev:0,pending:null,busy:false}
 }
@@ -48,7 +65,7 @@ function collectReport(){
  }
  if(!validName(a.display)||!rates.db[a.soc]||!r.start||r.t.bad)return null
  return {name:a.display.trim(),date:r.d,outcome:r.fail.length?'Checks unmet':r.review.length?'Further checks':'May qualify',consent:true,
- details:[['Assessment',r.newer?(r.long?'Ten years':'Five years under HC 791'):'Earlier five-year rules'],['First date by residence',fmt(r.early)],['Five-year anniversary',fmt(r.five)],['Ten-year anniversary',fmt(r.ten)],['Job',r.pay.job.n],['Annual salary needed',r.target?money(r.target):'Review'],['Highest days abroad in 12 months',String(r.t.max)],...details,...r.fail.map(v=>['Unmet check',v]),...r.review.filter(v=>!v.includes('criminal')).map(v=>['Review',v]),...r.pass.map(v=>['Met',v]),...r.next.map(v=>['Next step',v])]}
+ details:[...(session?.question?[['Applicant question',session.question]]:[]),['Assessment',r.newer?(r.long?'Ten years':'Five years under HC 791'):'Earlier five-year rules'],['First date by residence',fmt(r.early)],['Five-year anniversary',fmt(r.five)],['Ten-year anniversary',fmt(r.ten)],['Job',r.pay.job.n],['Annual salary needed',r.target?money(r.target):'Review'],['Highest days abroad in 12 months',String(r.t.max)],...details,...r.fail.map(v=>['Unmet check',v]),...r.review.filter(v=>!v.includes('criminal')).map(v=>['Review',v]),...r.pass.map(v=>['Met',v]),...r.next.map(v=>['Next step',v])]}
 }
 async function postRecord(body){
  let res=await fetch(service+'/record',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true,signal:AbortSignal.timeout(18000)})
@@ -61,11 +78,16 @@ async function pushChanges(s){
  try{
  let receipt=await postRecord(data)
  if(session===s&&s.rev===data.rev){
+ if(s.question){
+ document.getElementById('qStatus').textContent='Thank you. Your question was saved. Select Update question to replace it.'
+ document.getElementById('sendQuestion').textContent='Update question'
+ }
  message('Saved privately · '+receipt.ref+' · '+new Date().toLocaleTimeString('en-GB'))
  document.getElementById('retry').hidden=true
  }
  }catch{
- if(session===s&&s.rev===data.rev){message('Save unconfirmed. Keep this page open and retry before leaving.');document.getElementById('retry').hidden=false}
+ if(session===s&&s.rev===data.rev){if(s.question)document.getElementById('qStatus').textContent='Question save unconfirmed. Select Retry above.'
+ message('Save unconfirmed. Keep this page open and retry before leaving.');document.getElementById('retry').hidden=false}
  }finally{s.busy=false;if(s.pending)pushChanges(s)}
 }
 function schedule(immediate=false){
@@ -92,7 +114,11 @@ function completeCheck(){
 }
 function clearSession(){
  clearTimeout(saveTimer);saveTimer=null;session=null
- if(online){document.getElementById('recordBar').hidden=true;document.getElementById('retry').hidden=true}
+ if(online){
+ document.getElementById('question').value=''
+ document.getElementById('qStatus').textContent=''
+ document.getElementById('sendQuestion').textContent='Send question'
+ document.getElementById('recordBar').hidden=true;document.getElementById('retry').hidden=true}
 }
 if(online){
  window.addEventListener('pagehide',()=>{if(session&&saveTimer)schedule(true)})
@@ -399,6 +425,7 @@ let rule=!newer?'Earlier five-year rules · SW 24.3':long?'Ten-year rules · SW 
 let windowEnd=!five?'—':special?'Table 3 exception':late<switchDay&&!held?'Check permission':fmt(late)
 summaryBox.innerHTML=metric('Date checked',start?fmt(d):'—')+'<hr>'+metric('Five years reached',fmt(five))+metric('Earliest date by residence',fmt(early))+metric('Ten years reached',fmt(ten))+(!start?'':'<small>We check the earliest date based on residence, or today if that date has passed.</small>')+'<hr>'+metric('Peak days abroad',a.complete==1||trips.length?t.max+' / 180':'—')+metric('Salary required',target?money(target):'—')+hint(!start?'Enter your qualifying start date to see your application timeline.':(fail.length?'Finish all sections to see what needs attention.':review.length?'Complete the remaining checks to see your options.':'Your answers look promising. Check your full result below.'))
 gate()
+if(online)document.getElementById("feedback").hidden=!show
 if(!show&&session&&a.consent)schedule()
 if(!show){result.innerHTML='';return}
 function list(x){return '<ul>'+x.map(v=>'<li>'+v+'</li>').join('')+'</ul>'}
