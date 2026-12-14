@@ -9,8 +9,8 @@
 @media print{header,.intro,section,footer,#rules,button{display:none!important}body,article{background:white;overflow:visible;border:none}*{print-color-adjust:exact}.report{display:block}.report>*{margin:15px 0}.report h2+p{margin:0}.gauge,.timeline,.warn{break-inside:avoid}}
 button:disabled,button.go:disabled{background:#eef2f4;color:#566775;cursor:not-allowed;border-color:#dce4e7}nav button:disabled{background:transparent;color:#647787;border-color:transparent}#missing{color:#92421d;margin:0;font-weight:bold}#missing:empty{display:none}[aria-invalid=true]{border-color:#b64b20}
 @media print{.share{display:none!important}} .share button{margin-top:12px} .share{overflow-wrap:anywhere}#recordBar{position:sticky;top:0;z-index:5;margin-bottom:14px}#recordBar button{margin:0}#sync{flex:1}button[hidden]{display:none!important}</style>
-<header><div class=top><svg width=36 height=39 viewBox="0 0 36 40"><path fill="#00796f" d="M18 1L34 7V19Q34 31 18 39Q2 31 2 19V7Z"/><path d="M10 19l6 6 11-12" stroke="white" fill="none" stroke-width="3.5" stroke-linecap="round"/></svg>ILR Checker<div class=push></div><small>Rules checked 14 December 2026</small><button onclick="resetAll()">↻ &nbsp; Start again</button></div></header>
-<main><div class=intro><div class=tag>Skilled Worker · Main applicant</div><h1>Check your ILR eligibility</h1><p>Find your earliest application date, check your absences and explore routes to settlement.</p></div>
+<header><div class=top><svg width=36 height=39 viewBox="0 0 36 40"><path fill="#00796f" d="M18 1L34 7V19Q34 31 18 39Q2 31 2 19V7Z"/><path d="M10 19l6 6 11-12" stroke="white" fill="none" stroke-width="3.5" stroke-linecap="round"/></svg>ILR Checker<div class=push></div><small id=ruleStatus data-checked="2026-12-14">Rules checked 14 December 2026</small><button onclick="resetAll()">↻ &nbsp; Start again</button></div></header>
+<main><div class=intro><div class=tag>Skilled Worker and Health and Care Worker · Main applicants</div><h1>Check your ILR eligibility</h1><p>Find your earliest application date, check your absences and explore routes to settlement.</p></div>
 <div id=recordBar hidden class=share><div class="line hint"><strong id=sync role=status></strong><button id=retry hidden onclick="schedule(true)">Retry</button><button onclick="withdraw()">Delete saved report</button></div></div><section><article id=card><nav id=steps></nav><div class=pad id=fields></div><div class="line actions" id=actions></div></article>
 <aside><div class=banner><svg id=sky viewBox="0 0 600 254"></svg><div class=tag>Your assessment</div><h2 id=statusText>Awaiting details</h2></div><div id=summaryBox class="pad data" aria-live=polite></div></aside></section>
 <div id=result tabindex=-1></div>
@@ -23,13 +23,13 @@ button:disabled,button.go:disabled{background:#eef2f4;color:#566775;cursor:not-a
 <button class=go id=sendQuestion type=button onclick="submitQuestion()">Send question</button>
 <p id=qStatus role=status></p></article>
 <details id=rules><summary>Rules and official sources</summary>
-<p><a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-english-language" target=_blank>English evidence and qualifying nationalities</a> · EL 3–6</p><p>Checked 14 December 2026. The application date determines which rules this estimate uses. Later changes may affect future applications.</p>
+<p><a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-english-language" target=_blank>English evidence and qualifying nationalities</a> · EL 3–6</p><p><a href="https://www.gov.uk/guidance/immigration-rules/updates" target=_blank>Latest Immigration Rules updates</a> · <a href="https://www.gov.uk/government/collections/immigration-rules-statement-of-changes" target=_blank>Statements of changes</a></p><p>Checked 14 December 2026. The application date determines which rules this estimate uses. Later changes may affect future applications.</p>
 <p><a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-skilled-worker" target=_blank>Appendix Skilled Worker</a> · SW 19–25, including SW 24.3 salary rows and SW 22A English.</p>
 <p><a href="https://assets.publishing.service.gov.uk/media/6b1a786e03ce23c9c0f8b32b/E03741972__HC_791__-_Immigration_Rules_Changes__Web_Accessible_.pdf#page=12" target=_blank>HC 791, APP SW10–15</a> · Five-year limits, special occupations and ten-year pathway from 27 January 2027.</p>
 <p><a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-part-suitability" target=_blank>Statutory leave</a> · SUI 36.1, SW 24.4(b), SW 23A.4(b) and SW 23A.7.</p>
 <p><a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-continuous-residence" target=_blank>Continuous residence</a> · CR 2–4, early applications, absence limits and exceptions.</p>
 <p><a href="https://www.gov.uk/government/consultations/earned-settlement/outcome/a-fairer-pathway-to-settlement-government-response-to-the-consultation" target=_blank>Earned settlement response</a> · Wider policy plans, separate from the scheduled rules.</p><p>Occupation data from <a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-skilled-occupations">Appendix Skilled Occupations</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. This copy does not update automatically.</p></details>
-<footer><small>Independent planning tool for Skilled Worker main applicants. Online checks save a named report for private review. Local files run offline. Check your evidence and the latest rules with a <a href="https://www.gov.uk/find-an-immigration-adviser">regulated immigration adviser</a> before applying.</small></footer></main><script>function validName(s){return typeof s==='string'&&s.trim().length<=50&&/\p{L}/u.test(s)&&/^[\p{L}\p{N}\p{M} .’'_-]+$/u.test(s)}
+<footer><small>Independent planning tool for Skilled Worker main applicants, including Health and Care Workers. Online checks save a named report for private review. Local files run offline. Check your evidence and the latest rules with a <a href="https://www.gov.uk/find-an-immigration-adviser">regulated immigration adviser</a> before applying.</small></footer></main><script>function validName(s){return typeof s==='string'&&s.trim().length<=50&&/\p{L}/u.test(s)&&/^[\p{L}\p{N}\p{M} .’'_-]+$/u.test(s)}
 
 const service='https://ilr-workspace-k73p.mintycuckoo3.chatgpt.site'
 const online=typeof location!=='undefined'&&location.protocol==='https:'&&[service,'https://sravannidamanuri-wq.github.io'].includes(location.origin)
@@ -55,6 +55,7 @@ function collectReport(){
   if(i===1)box.querySelector('#follow').innerHTML=r.pay.extra
   for(let el of box.querySelectorAll('[data-k]')){
    let k=el.dataset.k
+   if(k==='english'&&!el.value&&r.d<'2027-03-26')continue
    if(!el.value&&k!=='previous'||!el.validity.valid)return null
    if(k==='issues'||k==='display'||!el.value)continue
    let label=el.closest('label').firstChild.textContent.trim()
@@ -149,13 +150,16 @@ lower=a.transition==1
 if(![1,2].includes(+a.transition))notes.push('Your first Skilled Worker grant affects the pay calculation. Check your decision letter.')
 }
 if(!lower&&includesCode('1171 1231 1232 2113 2114 3111 3211 3212 6135 6136')){
+if([2,3,4].includes(+a.scheme))lower=true
+else if(a.scheme!=1){
 extra+=select('health','Is this job sponsored under the Health and Care Worker scheme?',yes,'Some employers and health roles qualify for a different rate.')
 if(a.health==1)lower=true
-if(a.health!=2)notes.push('Check that the employer and role meet the Health and Care conditions in SW A1.1.')
+if(a.health!=2)notes.push('Check that the employer and role meet the Health and Care conditions in SW A1.1.')}
 }
+if(a.scheme==2&&!national&&!includesCode('1171 1231 1232 2113 2114 3111 3211 3212 6135 6136'))notes.push('Confirm that your job code and sponsor qualify for Health and Care before relying on this estimate.')
 if(short&&(care||national)){
 let q=care?'For all five years, were you sponsored only in care or eligible health and education jobs?':job.tb==='3'?'Were all five years in eligible professional health or teaching roles?':'Were all five years in eligible health or education support roles?'
-extra+=select('whole',q,yes,'If your roles changed and you are unsure, choose Unsure for a review.')
+extra+=select('whole',q,yes,'Count only Skilled Worker permission. For care workers, earlier qualifying jobs include care codes 6145/6146 or 6135/6136 and Tables 3 or 3a. Otherwise use the same occupation table throughout. Choose Unsure for mixed histories.')
 if(a.whole==1){
 if(job.tb==='3')group=2
 else{
@@ -164,7 +168,7 @@ if(a.beforeMay==1)group=care?4:3
 else if(a.beforeMay!=2)group=5
 }
 }else if(a.whole!=2)group=5
-if(group===4)extra+=input('earned','Pay from your sponsor over the previous 12 months (£)','number','Use the 12 months ending on the date checked.')
+if(group===4)extra+=input('earned','Pay from your sponsor over the previous 12 months (£)','number','Use the 12 months ending on the date checked. For self-employment, use the last full financial year and request a review.')
 }
 if(short){
 row=group===5?'':group===4?'A':group===2||group===3?'B':lower?'C':'D'
@@ -304,14 +308,15 @@ let first='',count=0
 const controls=fields.querySelectorAll('[data-k]')
 for(let el of controls){
 let k=el.dataset.k,v=el.value
-el.required=k!=='previous'
+el.required=k!=='previous'&&!(k==='english'&&assess().d<'2027-03-26')
 el.setCustomValidity('')
 let err=''
-if(k==='display'&&!validName(v))err='Enter a first name or nickname containing at least one letter.'
+if(k==='display'&&!validName(v))err='Enter a name containing at least one letter.'
 if(k==='expiry'&&v&&a.start&&v<a.start)err='Expiry must be on or after your visa start date.'
 if(k==='start'&&v>today)err='Enter a start date on or before today.'
 if(k==='previous'&&v&&v<switchDay)err='This visa must have covered 27 January 2027.'
 if(k==='soc'&&v&&!/^\d{4}$/.test(v)||k==='soc'&&v&&!rates.db[v])err='Enter a recognised four-digit job code.'
+if(k==='soc'&&v&&((a.scheme==3&&v!=='6135')||(a.scheme==4&&v!=='6136')||(a.scheme==2&&['6135','6136'].includes(v))))err='Check the job code or change your sponsorship selection under Residence.'
 if(['salary','hours','returnPay','fte'].includes(k)&&v&&+v<=0)err='Enter a number above zero.'
 if(k==='hours'&&+v>168)err='Enter no more than 168 hours.'
 if(k==='fte'&&+v>100)err='Enter a percentage no higher than 100.'
@@ -336,10 +341,10 @@ function resetAll(){if(confirm('Clear all answers and start again?')){clearSessi
 function go(i){if(i>step&&(i>step+1||!gate()))return;step=i;show=false;draw();card.scrollIntoView({block:'start'})}
 function markup(step){
 let s=''
-if(!step)s=(online?'<div class=hint><b>Private review and automatic saving</b><p>The checker owner will receive your name, report and answers when you select Check eligibility. This includes pay, visa, travel and maternity leave details. The suitability answer stays on this device. Later completed changes update the same report while this page is open. Reports expire after 30 days and are cleared on the next dashboard visit.</p><p>Use Delete saved report before leaving or give your reference to the person who sent you this checker to request removal. For a check without saving, download the <a href="https://ilr-workspace-k73p.mintycuckoo3.chatgpt.site/offline.html" download>offline version</a> and open the file locally.</p><label><input style="display:inline;width:auto;height:auto" id=consent type=checkbox '+(a.consent?'checked':'')+'> I explicitly agree to the checker owner storing and reviewing this report, including any maternity leave information I provide.</label></div>':'')+head('Your UK residence','We’ll work out your earliest date from your visa history.')+'<label>First name or nickname<input data-k="display" type="text" maxlength="50" autocomplete="off" value="'+(validName(a.display)?a.display.replaceAll('"','&quot;'):'')+'"><small>A first name or nickname is enough.</small></label>'+pair(input('start','When did your qualifying visa period start?','date','Use the first visa that counts towards settlement. Include any delay before entering the UK under Absences.'),input('expiry','When does your current visa expire?'))+select('route','Which visas have you held during this period?',['Skilled Worker or Tier 2 (General) only','A combination of eligible work visas','Other visas, gaps or unsure'],'Student, Graduate and dependant time does not normally count towards this route.')+(today>switchDay?input('previous','If your visa changed after 27 January 2027, when was the old visa due to expire? (Optional)','date','Only complete this if the visa you held on that day has since changed.'):'')+select('history','Have you ever had a visa or settlement application refused?',['No','Yes','Unsure'],'Include refusals before 27 January 2027.')+(a.history==2?select('kind','Which applications were refused?',['Only other applications, no Skilled Worker settlement refusal','Skilled Worker settlement, all submitted before 27 January 2027','Skilled Worker settlement, at least one submitted on or after 27 January 2027','Unsure'],'Use the date you applied, even if the decision came later. An earlier refusal does not automatically rule you out.'):'')+hint('You must be in the UK with valid permission when you apply. We assume your current visa stays unchanged until its expiry date. If it changes, check the deadline again.')
-if(step===1)s=head('Employment and pay','Enter your job code and contracted pay. We’ll calculate the rate for your hours.')+input('soc','Four-digit SOC 2020 code','text','Use the job code on your Certificate of Sponsorship.').replace('maxlength="4"','maxlength="4" list="jobs" autocomplete="off"')+'<datalist id=jobs>'+Object.entries(rates.db).map(([k,j])=>'<option value="'+k+'">'+j.n+'</option>').join('')+'</datalist>'+pair(input('salary','Gross annual salary (£)','number','Enter your normal guaranteed pay before tax, not temporary maternity pay.'),input('hours','Contracted hours per week','number','Use the weekly hours on your sponsorship record.'))+'<div class=data id=follow></div><div id=payBox aria-live=polite></div>'+select('sponsor','Is your sponsor licensed and able to confirm ongoing employment and qualifying pay?')
+if(!step)s=(online?'<div class=hint><b>Private review and automatic saving</b><p>The checker owner will receive your name, report and answers when you select Check eligibility. This includes pay, visa, travel and maternity leave details. The suitability answer stays on this device. Later completed changes update the same report while this page is open. Reports expire after 30 days and are cleared on the next dashboard visit.</p><p>Use Delete saved report before leaving or give your reference to the person who sent you this checker to request removal. For a check without saving, download the <a href="https://ilr-workspace-k73p.mintycuckoo3.chatgpt.site/offline.html" download>offline version</a> and open the file locally.</p><label><input style="display:inline;width:auto;height:auto" id=consent type=checkbox '+(a.consent?'checked':'')+'> I explicitly agree to the checker owner storing and reviewing this report, including any maternity leave information I provide.</label></div>':'')+head('Your UK residence','We’ll work out your earliest date from your visa history.')+'<label>Name<input data-k="display" type="text" maxlength="50" autocomplete="off" value="'+(validName(a.display)?a.display.replaceAll('"','&quot;'):'')+'"></label>'+select('scheme','Which best describes your current sponsorship?',['Skilled Worker','Health and Care Worker – healthcare or other eligible role','Health and Care Worker – care worker or home carer (6135)','Health and Care Worker – senior care worker (6136)','Skilled Worker – unsure whether Health and Care applies'],'Health and Care is part of the Skilled Worker route. Check your visa decision and sponsorship record. Older care codes 6145 and 6146 correspond to 6135 and 6136.')+pair(input('start','When did your qualifying visa period start?','date','Use the first visa that counts towards settlement. Include any delay before entering the UK under Absences.'),input('expiry','When does your current visa expire?'))+select('route','Which visas have you held during this period?',['Skilled Worker (including Health and Care) or Tier 2 (General) only','A combination of eligible work visas','Other visas, gaps or unsure'],'Student, Graduate and dependant time does not normally count towards this route.')+(today>switchDay?input('previous','If your visa changed after 27 January 2027, when was the old visa due to expire? (Optional)','date','Only complete this if the visa you held on that day has since changed.'):'')+select('history','Have you ever had a visa or settlement application refused?',['No','Yes','Unsure'],'Include refusals before 27 January 2027.')+(a.history==2?select('kind','Which applications were refused?',['Only other applications, no Skilled Worker settlement refusal','Skilled Worker settlement, all submitted before 27 January 2027','Skilled Worker settlement, at least one submitted on or after 27 January 2027','Unsure'],'Use the date you applied, even if the decision came later. An earlier refusal does not automatically rule you out.'):'')+hint('You must be in the UK with valid permission when you apply. We assume your current visa stays unchanged until its expiry date. If it changes, check the deadline again.')
+if(step===1)s=head('Employment and pay','Enter your job code and contracted pay. We’ll calculate the rate for your hours.')+input('soc','Four-digit SOC 2020 code','text','Check the code against your Certificate of Sponsorship. For healthcare roles, enter the code to see applicable pay scales. Confirm any pre-filled care code.').replace('maxlength="4"','maxlength="4" list="jobs" autocomplete="off"')+'<datalist id=jobs>'+Object.entries(rates.db).map(([k,j])=>'<option value="'+k+'">'+j.n+'</option>').join('')+'</datalist>'+pair(input('salary','Gross annual salary (£)','number','Enter your normal guaranteed pay before tax, not temporary maternity pay.'),input('hours','Contracted hours per week','number','Use the weekly hours on your sponsorship record.'))+'<div class=data id=follow></div><div id=payBox aria-live=polite></div>'+select('sponsor','Is your sponsor licensed and able to confirm ongoing employment and qualifying pay?')
 if(step===2)s=head('Absences and leave','Include holidays, work travel and any initial delay in entering the UK.')+trips.map((t,i)=>'<div class=trip><div class=line><b>Absence '+(i+1)+'</b><button class=push onclick="trips.splice('+i+',1);draw()">Remove</button></div>'+pair(input(i+'-out','Left UK','date','',t.out),input(i+'-back','Returned','date','',t.back))+'<label>Reason<select data-k="'+i+'-why"><option value="">Select a reason</option>'+['Holiday or personal','Business travel','Initial entry delay','Potential CR 3.4 exception'].map((v,j)=>'<option value="'+j+'" '+(String(j)===String(t.why)?'selected':'')+'>'+v+'</option>').join('')+'</select></label><small id="days'+i+'"></small></div>').join('')+'<button onclick="trips.push({why:undefined});a.complete=\'\';draw()">＋ Add absence</button>'+select('complete','Is the entire travel record complete, including planned trips up to application?',yes,'Choose Yes with no entries if you have no absences.')+maternityFields()+select('leave','Any other unpaid leave, reduced pay or extended leave from work?',['No','Yes, confirmed compliant and pay unaffected for settlement','Yes, needs review or unsure'],'Leave spent in the UK does not count as travel. Check sponsor compliance and any salary adjustment separately.')+hint('The calculation counts full days abroad in rolling 12-month periods. Overlapping dates count once. Potential exceptions remain included pending review.')
-if(step===3)s=head('Final checks','Answer for the date shown in your assessment.')+select('life','Life in the UK test',['Passed','Confirmed exemption','Not yet passed','Unsure'])+(assess().d>='2027-03-26'?select('english','How can you show your English language ability?',englishOptions,'From 26 March 2027 you need B2 speaking and listening unless exempt. Choose one method. A successful visa alone does not confirm B2. For a UK degree, keep your certificate, transcript or official award letter.'):'')+select('issues','Any suitability concerns, overstaying, immigration breaches or criminal history?')+select('complex','Any salary deductions, unusual hours, self-employment or other special circumstances?')+hint('Select Check eligibility to see the rules, any gaps and possible earlier options. You can return to any section.')
+if(step===3)s=head('Final checks','Answer for the date shown in your assessment.')+select('life','Life in the UK test',['Passed','Confirmed exemption','Not yet passed','Unsure'])+select('english','English language test or other evidence'+(assess().d<'2027-03-26'?' (optional)':''),englishOptions,(assess().d<'2027-03-26'?'The date checked is before 26 March 2027. You can skip this question. ':'')+'From 26 March 2027 you need B2 speaking and listening unless exempt. Choose one method. A successful visa alone does not confirm B2. For a UK degree, keep your certificate, transcript or official award letter.')+select('issues','Any suitability concerns, overstaying, immigration breaches or criminal history?')+select('complex','Any salary deductions, unusual hours, self-employment or other special circumstances?')+hint('Select Check eligibility to see the rules, any gaps and possible earlier options. You can return to any section.')
 return s}
 function draw(){
 steps.innerHTML=labels.map((l,i)=>'<button onclick="go('+i+')" class="'+(i===step?'active':'')+'"><b>'+(i+1)+'</b>'+l+'</button>').join('')
@@ -348,7 +353,11 @@ fields.innerHTML='<small>Complete all questions unless marked optional.</small>'
 actions.innerHTML=(step?'<button onclick="go('+(step-1)+')">Back</button>':'<small>Step 1 of 4</small>')+'<button class="push go" onclick="'+(step===3?'finish()':'go('+(step+1)+')')+'">'+(step===3?(online?'Check eligibility and save':'Check eligibility'):'Continue')+'</button>'
 update()}
 fields.oninput=e=>{let el=e.target,k=el.dataset.k;if(el.id==='consent'){a.consent=el.checked;if(!a.consent&&session){clearTimeout(saveTimer);message('Updates paused. Select Delete saved report to withdraw.')}gate();return}if(!k)return
-if(k==='soc')for(let name of ['nation','band','whole','health','listed','beforeMay','earned','fte','sen'])delete a[name]
+if(k==='scheme'){
+ a.soc=el.value==3?'6135':el.value==4?'6136':''
+ delete a.transition
+}
+if(k==='soc'||k==='scheme')for(let name of ['nation','band','whole','health','listed','beforeMay','earned','fte','sen'])delete a[name]
 if(k==='nation')delete a.band
 if(k==='start'||k==='mat'){delete a.timing;delete a.reduction;delete a.confirmed;delete a.returnPay;delete a.priorPay}
 if(k==='timing'||k==='confirmed')delete a.returnPay
@@ -379,6 +388,12 @@ let extended=held&&five<=held,fail=[],review=[],pass=[],next=[]
 let at=long?ten:five,from=start&&at<=d?shift(d,long?-10:-5):start
 let t=travel(from,d),{floor,rate,target}=pay
 review.push(...pay.notes)
+if(staleRules())review.push('The last official rules check is over two days old. Verify the latest GOV.UK updates before relying on this estimate.')
+if(newer&&!long){
+ if(group===4)pass.push('Care worker · Your reported work history fits the care provision. Salary, going rate and separate sponsor earnings checks apply (SW 23A.3 A).')
+ if(group===2||group===3)pass.push('Your reported work history fits Table '+(group===2?'3':'3a')+'. Check the national pay scale and salary minimum (SW 23A.3 B).')
+ if(group===1&&(pay.job?.tb||includesCode('6135 6136')))next.push('Your answers do not establish the special five-year work history. The general five-year pay rules have been used.')
+}
 function check(k,msg,no){if(a[k]==2&&no)fail.push(no);else if(a[k]!=1)review.push(msg)}
 if(!start||start>d)review.push('Enter a valid qualifying start date on or before assessment.')
 else if(d<early)fail.push('Too early for five years. The 28-day window opens on '+fmt(early)+'.')
@@ -414,7 +429,7 @@ if(!a.priorPay||+a.priorPay<25000)review.push('Check your previous 12 months of 
 else pass.push('Your earlier 12 months of earnings reached £25,000.')
 }else if(a.mat==1&&a.reduction==2)review.push('Your care worker earnings may be assessed in proportion to the time outside the reduced-pay period. Ask your sponsor for the pay breakdown under SW 23A.7(a).')
 else if(a.mat==1&&a.reduction!=1)review.push('Have your reduced-pay periods checked under SW 23A.7 before relying on the care worker earnings test.')
-else if(!a.earned||+a.earned<25000)review.push('Check whether your care worker earnings meet £25,000 or qualify for a permitted adjustment.')}
+else if(!a.earned||+a.earned<25000)review.push('Check whether your care worker earnings meet £25,000 or qualify for a permitted adjustment.');else pass.push('Reported sponsor earnings reached the separate £25,000 care worker requirement.')}
 if(newer&&!long&&[2,3,4].includes(+group))review.push('Confirm every grant matches SW 21.2 or 21.3, including the relevant table, cut-off and Skilled Worker history.')
 if(a.hours>48||a.hours>168||a.complex!=2)review.push('Check special pay conditions, deductions and hours under SW 14. Pay for hours above 48 may be restricted.')
 if(a.mat==3||a.mat==1&&![1,2,3].includes(+a.timing))review.push('Confirm maternity leave and return dates with your sponsor so the correct salary can be used.')
@@ -434,11 +449,18 @@ else if(!t.bad&&a.complete==1&&start)pass.push(t.total+' full days abroad. Peak 
 if(!a.leave||a.leave==3)review.push('Check unpaid leave, sponsor reporting and reduced pay.')
 if(a.life==3)fail.push('Pass the Life in the UK test unless exempt.');else if(![1,2].includes(+a.life))review.push('Confirm Life in the UK evidence.')
 if(d>='2027-03-26')englishCheck(+a.english,pass,review,fail)
+else {pass.push('English · The B2 settlement rule does not apply on the date checked.');let later=[],checks=[],missing=[];englishCheck(+a.english,later,checks,missing);next.push('If applying on or after 26 March 2027 · '+(later[0]||checks[0]||missing[0]))}
 if(a.issues!=2)review.push('Confirm suitability and have any immigration or criminal issues reviewed.')
 if(!long&&newer&&!special&&(pay.job?.tb||includesCode('6135 6136')))next.push('Check whether your full work history meets the special care or health and education provisions. A new job alone cannot establish five years of qualifying history.')
 if(ten&&!long)next.push('The ten-year Skilled Worker milestone is '+fmt(ten)+'. Recheck salary, residence and the rules at that time. This date alone does not guarantee settlement.')
 return {pay,d,newer,five,ten,early,late,long,limited,special,fail,review,pass,next,t,rate,target,floor,start,held}}
+function staleRules(){
+ const badge=document.getElementById('ruleStatus')
+ return badge&&Date.parse(today)-Date.parse(badge.dataset.checked)>172800000
+}
 function update(refresh=true){
+if(staleRules())document.getElementById('ruleStatus').textContent='Rules review overdue · check GOV.UK'
+
 let r=assess(),{d,newer,five,ten,early,late,long,limited,special,fail,review,pass,next,t,rate,target,floor,start,held}=r
 if(step===1&&document.getElementById('payBox')){
 if(refresh)document.getElementById('follow').innerHTML=r.pay.extra
