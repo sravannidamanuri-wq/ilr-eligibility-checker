@@ -48,6 +48,7 @@ function newSession(){
  return {token:Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join(''),rev:0,pending:null,busy:false}
 }
 function collectReport(){
+ if(leaveProblem())return null
  const r=assess(),details=[]
  for(let i=0;i<4;i++){
   let box=document.createElement('div')
@@ -56,9 +57,11 @@ function collectReport(){
   for(let el of box.querySelectorAll('[data-k]')){
    let k=el.dataset.k
    if(k==='english'&&!el.value&&r.d<'2027-03-26')continue
-   if(!el.value&&k!=='previous'||!el.validity.valid)return null
+   if(!el.value||!el.validity.valid)return null
    if(k==='issues'||k==='display'||!el.value)continue
    let label=el.closest('label').firstChild.textContent.trim()
+   const period=periods().find(x=>k.startsWith(x.key))
+   if(period)label=period.label+' · '+label
    if(k.includes('-'))label='Trip '+(+k.split('-')[0]+1)+' · '+label
    let v=el.tagName==='SELECT'?el.selectedOptions[0].textContent:el.type==='date'?fmt(el.value):el.value
    details.push([label,v])
@@ -176,7 +179,7 @@ if(a.beforeMay==1)group=care?4:3
 else if(a.beforeMay!=2)group=5
 }
 }else if(a.whole!=2)group=5
-if(group===4)extra+=input('earned','Pay from your sponsor over the previous 12 months (£)','number','Use the 12 months ending on the date checked. For self-employment, use the last full financial year and request a review.')
+if(group===4)extra+=input('earned','Sponsor earnings for the 12 months ending '+fmt(d)+' (£)','number','Use the 12 months ending on the date checked. For self-employment, use the last full financial year and request a review.')
 }
 if(short){
 row=group===5?'':group===4?'A':group===2||group===3?'B':lower?'C':'D'
@@ -314,31 +317,141 @@ function shift(d,y=0,n=0){let x=new Date(d),m=x.getUTCMonth();x.setUTCFullYear(x
 function input(k,t,type='date',help='',v=a[k]){return '<label>'+t+'<input data-k="'+k+'" type="'+type+'" '+(type=='number'?'min="0" step="0.01"':type=='date'?'min="2000-01-01" max="2099-12-31"':'maxlength="4" inputmode="numeric"')+' value="'+String(v||'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')+'">'+(help?'<small>'+help+'</small>':'')+'</label>'}
 function select(k,t,opts=yes,help=''){return '<label>'+t+'<select data-k="'+k+'"><option value="">Select an answer</option>'+opts.map((x,i)=>'<option value="'+(i+1)+'" '+(a[k]==i+1?'selected':'')+'>'+x+'</option>').join('')+'</select>'+(help?'<small>'+help+'</small>':'')+'</label>'}
 const pair=(x,y)=>'<div class=pair>'+x+y+'</div>',hint=t=>'<div class=hint>'+t+'</div>',head=(t,p)=>'<div><h2>'+t+'</h2><p>'+p+'</p></div>',metric=(t,v)=>'<div class=metric><span>'+t+'</span><b>'+v+'</b></div>'
+function monthShift(day,n){
+ const x=new Date(day),date=x.getUTCDate()
+ x.setUTCDate(1);x.setUTCMonth(x.getUTCMonth()+n)
+ const last=new Date(x);last.setUTCMonth(last.getUTCMonth()+1,0)
+ x.setUTCDate(Math.min(date,last.getUTCDate()))
+ return x.toISOString().slice(0,10)
+}
+function checkDate(){
+ const earliest=valid(a.start)?shift(a.start,5,-28):today
+ return earliest>today?earliest:today
+}
+const dayCount=(s,e)=>1+(Date.parse(e)-Date.parse(s))/86400000
+function periods(){
+ return ['mat','leave'].flatMap(type=>a[type]==1?(a[type+'Ids']||[1]).map((id,i)=>{
+  const key=type+id+'_',get=x=>a[key+x],m=type==='mat'
+  const start=get('start'),end=get('open')==1?checkDate():get('end')
+  const protectedLeave=m||get('reason')==1
+  const cut=m?get('pay')==2: true
+  return {key,type,start,end,protectedLeave,uncertain:get('reason')==3,cut,
+   label:(m?'Maternity leave ':'Other leave ')+(i+1),
+   first:cut?(m?get('first'):start):null,last:cut?(m?get('last'):end):null,
+   back:get('open')==2?get('back'):null,ongoing:get('open')==1,
+   unknown:m&&get('pay')==3}
+ }):[])
+}
+function leaveProblem(){
+ const rows=periods()
+ for(const [i,x] of rows.entries()){
+  if(!valid(x.start)||!valid(x.end)||!a[x.key+'open'])return x.label+' · Complete the dates.'
+  if(x.start>checkDate()||x.end<x.start||x.end>checkDate())return x.label+' · Use dates in order up to '+fmt(checkDate())+'.'
+  if(x.end<a.start)return x.label+' · This period ends before your qualifying visa starts.'
+  if(!x.ongoing&&(!valid(x.back)||x.back<=x.end||x.back>checkDate()))return x.label+' · Enter a return date after leave and on or before the date checked.'
+  if(x.cut&&(!valid(x.first)||!valid(x.last)||x.first<x.start||x.last>x.end||x.last<x.first))return x.label+' · Enter the reduced or unpaid dates in order within the leave period.'
+  if(rows.slice(0,i).some(y=>x.start<=y.end&&y.start<=x.end))return 'Leave periods overlap. Record unpaid maternity days inside the maternity entry only.'
+ }
+ return ''
+}
+function leaveFacts(){
+ const d=checkDate(),since=shift(d,-1,1),rows=periods().filter(x=>valid(x.start)&&valid(x.end)&&x.end>=x.start&&x.start<=d)
+ const active=rows.filter(x=>x.protectedLeave&&(x.ongoing||valid(x.back)&&x.back>=monthShift(d,-1)&&x.back<=d))
+ const pay=rows.filter(x=>x.protectedLeave&&x.cut&&valid(x.first)&&valid(x.last)&&x.last>=since&&x.first<=d).sort((x,y)=>x.first.localeCompare(y.first))
+ const long=pay.find(x=>x.last>=monthShift(x.first,3))
+ const years={}
+ for(const x of rows.filter(x=>!x.protectedLeave)){
+  const end=x.end>d?d:x.end
+  for(let t=Date.parse(x.start<a.start?a.start:x.start);t<=Date.parse(end);t+=86400000){
+   const v=new Date(t),y=v.getUTCFullYear()
+   years[y]??=new Set()
+   if(a.pattern!=1||![0,6].includes(v.getUTCDay()))years[y].add(t)
+  }
+ }
+ const ambiguous=pay.some(x=>x.first<since)||pay.length>1||rows.some(x=>x.end>=since&&(x.unknown||x.uncertain))
+ return {d,since,rows,active,pay,long,years,ambiguous}
+}
+function recent(){return leaveFacts().active.length>0}
+function payUsed(){return recent()?(a.confirmed==1?a.returnPay:null):a.mat==3||a.leave==3?null:a.salary}
+function resetPay(){for(let k of ['confirmed','returnPay','priorPay','remainingPay'])delete a[k]}
+function editPeriod(type,id){
+ const ids=a[type+'Ids']||[1]
+ if(id){a[type+'Ids']=ids.filter(n=>n!==id);for(let k of Object.keys(a))if(k.startsWith(type+id+'_'))delete a[k]}
+ else a[type+'Ids']=[...ids,Math.max(...ids)+1]
+ resetPay();show=false;draw()
+}
+function leaveQuestions(){
+ const f=leaveFacts(),r=assess()
+ let out=''
+ if(f.rows.length&&!leaveProblem())out+=hint('Leave entered · '+f.rows.reduce((sum,x)=>sum+dayCount(x.start,x.end),0)+' calendar days across '+f.rows.length+' period(s). Travel is counted separately.')
+ if(f.active.length)out+=select('confirmed','Has your sponsor confirmed your annual salary on return?',yes,'You are on qualifying leave or returned within the month before '+fmt(f.d)+'.')+(a.confirmed==1?input('returnPay','Annual salary on return (£)','number','Use normal annual pay confirmed by your sponsor.'):'')
+ if(f.rows.some(x=>!x.protectedLeave))out+=select('pattern','Normal working pattern during other unpaid leave',['Monday to Friday','Other or variable pattern'],'For other patterns, we flag the four-week calculation for review.')
+ if(r.pay.group===4&&!f.ambiguous&&f.long)out+=input('priorPay','Sponsor earnings from '+fmt(shift(f.long.first,-1,1))+' to '+fmt(f.long.first)+' (£)','number','This earlier period applies because reduced or unpaid leave exceeded three months.')
+ if(r.pay.group===4&&!f.ambiguous&&!f.long&&f.pay.length)out+=input('remainingPay','Sponsor earnings outside the reduced or unpaid period (£)','number','Use '+fmt(f.since)+' to '+fmt(f.d)+', excluding '+fmt(f.pay[0].first)+' to '+fmt(f.pay[0].last)+'.')
+ return out
+}
 function maternityFields(){
-const r=assess()
-let out=select('mat','Have you taken statutory maternity leave during your qualifying period?',yes,'Include leave in progress. Record any trips outside the UK separately above.')
-if(a.mat!=1)return out
-out+=select('timing','Which applies on '+fmt(r.d)+'?',['I will still be on maternity leave','I returned within the month before this date','I returned earlier','I’m unsure'],'Use your most recent period of maternity leave.')
-if(recent())out+=select('confirmed','Has your sponsor confirmed your normal annual salary on return?')+(a.confirmed==1?input('returnPay','Annual salary on return (£)','number','Use the figure confirmed by your sponsor, excluding maternity pay.'):'')
-if(r.newer&&!r.long&&r.pay.group===4){
-out+=select('reduction','In the 12 months up to '+fmt(r.d)+', how long was your pay reduced or unpaid for maternity leave?',['No reduction','Up to three months','One period longer than three months','Several periods or unsure'])
-if(a.reduction==3)out+=input('priorPay','Earnings in the 12 months ending when the first period of reduced pay began (£)','number')
+ let out=head('Leave from work','Enter actual or expected dates up to '+fmt(checkDate())+'. Include earlier periods that overlap your qualifying visa. Add any travel abroad separately.')
+ for(const type of ['mat','leave']){
+  const m=type==='mat',name=m?'maternity leave':'other leave'
+  out+=select(type,m?'Any statutory maternity leave?':'Any other unpaid leave or absence on reduced pay?',yes,m?'Include the unpaid part here.':'Include separate periods only. Do not repeat maternity leave.')
+  if(a[type]!=1)continue
+  const entries=periods().filter(x=>x.type===type)
+  for(const x of entries){
+   const k=x.key
+   out+='<div class=trip><div class=line><strong>'+x.label+'</strong>'+(entries.length>1?'<button type=button onclick="editPeriod(\''+type+'\','+parseInt(k.slice(type.length))+')">Remove</button>':'')+'</div>'
+   if(!m)out+=select(k+'reason','Is this a permitted reason under SUI 36.1?',yes,'Examples include statutory parental or adoption leave, sick leave and jury service. Ordinary agreed unpaid time off is not automatically covered. No medical details are needed.')
+   out+=input(k+'start','First day of leave')+select(k+'open','Still on leave on '+fmt(checkDate())+'?',['Yes','No'])
+   if(a[k+'open']==2)out+=pair(input(k+'end','Last day of leave'),input(k+'back','First day back at work'))
+   if(m)out+=select(k+'pay','Was any part unpaid or on reduced pay?',yes,'Include statutory maternity pay if below normal pay.')+(x.cut?pair(input(k+'first','First reduced or unpaid day'),input(k+'last','Last reduced or unpaid day','date','If ongoing, enter '+fmt(checkDate())+'.')):'')
+   out+='</div>'
+  }
+  out+='<button type=button onclick="editPeriod(\''+type+'\')">＋ Add another period of '+name+'</button>'
+ }
+ return out+'<div id=leaveExtra class=data>'+leaveQuestions()+'</div>'
 }
-return out+hint('Statutory maternity leave in the UK does not use up your allowance for days abroad. Include travel during leave in your trip dates.')
-}
-function recent(){return a.mat==1&&(a.timing==1||a.timing==2)}
-function payUsed(){return recent()?(a.confirmed==1?a.returnPay:null):a.mat==3||a.mat==1&&a.timing!=3?null:a.salary}
 function leaveOutcome(){
-if(a.mat!=1)return ''
-let msg=recent()?(a.confirmed==1?'We used the annual salary your sponsor confirmed for your return, '+money(+a.returnPay)+'.':'Ask your sponsor for written confirmation of your salary on return. Your pay result is pending.'):a.timing==3?'We used your normal annual salary because you returned earlier.':'Confirm when you returned before relying on the pay check.'
-return '<div class=hint><h3>Maternity leave</h3>'+msg+' Days spent in the UK on maternity leave do not count as time abroad. Trips during leave are included.</div>'
+ const f=leaveFacts()
+ if(!f.rows.length)return ''
+ return '<div class=hint><h3>Leave review · '+fmt(f.d)+'</h3>'+f.rows.map(x=>'<p><b>'+x.label+'</b> · '+fmt(x.start)+' – '+fmt(x.end)+' ('+dayCount(x.start,x.end)+' calendar days) · '+(x.ongoing?'ongoing':'returned '+fmt(x.back))+(x.type==='mat'&&x.cut?'<br>Reduced or unpaid from '+fmt(x.first)+' to '+fmt(x.last):'')+'</p>').join('')+'<p>'+(recent()?(payUsed()?'Salary on return used · '+money(+payUsed()):'Salary on return needs confirmation.'):'No qualifying return salary adjustment identified.')+' UK leave adds no days abroad.</p></div>'
+}
+function reviewLeave(group,review,pass,next){
+ const f=leaveFacts()
+ if(f.rows.some(x=>x.start>today||x.end>today||x.back>today))next.push('Some leave dates are projected. Recheck actual dates and pay before applying.')
+ if(f.active.length)next.push('Salary review on '+fmt(f.d)+' · '+(f.active.some(x=>x.ongoing)?'on permitted leave':'returned in the preceding month')+'. Use sponsor-confirmed annual pay on return.')
+ if(f.rows.some(x=>x.uncertain))review.push('Other leave is included in the four-week estimate until the reason is confirmed.')
+ if(a.mat==3||a.leave==3||f.rows.some(x=>x.unknown||x.uncertain))review.push('Confirm leave dates, pay and any permitted reasons with your sponsor.')
+ if(f.rows.some(x=>x.protectedLeave))pass.push('Permitted leave is excluded from the usual four-week limit under SUI 36.1. Overseas travel is assessed separately.')
+ for(const [year,days] of Object.entries(f.years)){
+  if(a.pattern!=1)review.push(year+' · '+days.size+' calendar days recorded. Check actual missed workdays against four normal working weeks with your sponsor.')
+  else if(days.size>20)review.push(year+' · '+days.size+' weekdays of other leave exceed four Monday-to-Friday weeks. Confirm actual missed days, sponsor reporting and any exceptions. Permission may be at risk.')
+  else pass.push(year+' · '+days.size+' weekdays of other leave, within four Monday-to-Friday weeks on the dates entered.')
+ }
+ if(f.rows.some(x=>!x.protectedLeave&&x.ongoing))review.push('Confirm actual pay during ongoing non-exempt leave. Normal contracted pay alone may not establish eligibility.')
+ if(group!==4)return
+ if(f.ambiguous||a.mat==3||a.leave==3){review.push('Check the care earnings period with your sponsor under SW 23A.7. Overlapping assessment windows, multiple reductions or uncertain evidence need review.');return}
+ if(f.long){
+  next.push('Use sponsor earnings for the 12 months ending '+fmt(f.long.first)+' because a qualifying pay reduction exceeded three months (SW 23A.7).')
+  if(+a.priorPay>=25000)pass.push('Earlier sponsor earnings reached £25,000.')
+  else review.push('Earlier sponsor earnings need checking against £25,000.')
+ }else if(f.pay.length){
+  const span=dayCount(f.since,f.d),n=dayCount(f.pay[0].first,f.pay[0].last),estimate=Math.ceil(2500000*(span-n)/span)/100
+  review.push('Care earnings · '+n+' days of reduced or unpaid leave. Estimated pro rata threshold '+money(estimate)+' for the remaining '+(span-n)+' days. '+(a.remainingPay?'Entered earnings '+money(+a.remainingPay)+'. ':'')+'Confirm the calculation with payroll under SW 23A.7(a).')
+ }else if(+a.earned>=25000)pass.push('Sponsor earnings reached the separate £25,000 care worker requirement.')
+ else review.push('Check care worker earnings against £25,000 and any permitted adjustment.')
+}
+
+function changeApplies(){return valid(a.start)&&a.start<=switchDay&&checkDate()>=switchDay}
+function changeFields(){
+ if(!changeApplies()||!assess().limited)return ''
+ return select('changed','Any new Skilled Worker permission after 27 January 2027, by the date checked?',['No','Change of employer','Extension with the same employer','Change of occupation or other grant','Unsure'],'Include planned changes. Check the grant date rather than the job start date.')+([2,3,4].includes(+a.changed)?input('previous','Original expiry of the permission held on 27 January 2027','date','Use the original expiry, not the new visa expiry.'):'')
 }
 function gate(){
 let first='',count=0
 const controls=fields.querySelectorAll('[data-k]')
 for(let el of controls){
 let k=el.dataset.k,v=el.value
-el.required=k!=='previous'&&!(k==='english'&&assess().d<'2027-03-26')
+el.required=!(k==='english'&&assess().d<'2027-03-26')
 el.setCustomValidity('')
 let err=''
 if(k==='display'&&!validName(v))err='Enter a name containing at least one letter.'
@@ -359,6 +472,7 @@ if(!first)first=err||(!v?'Complete “'+el.closest('label').firstChild.textConte
 }
 }
 if(online&&step===0&&!a.consent){count++;first='Please agree to private review or use the offline checker.'}
+if(step===2&&leaveProblem()){count++;first=first||leaveProblem()}
 let blocked=count>0
 actions.querySelector('.go').disabled=blocked
 steps.querySelectorAll('button').forEach((b,i)=>b.disabled=i>step+(blocked?0:1))
@@ -370,10 +484,10 @@ function resetAll(){if(confirm('Clear this form and start again? Previously save
 function go(i){if(i>step&&(i>step+1||!gate()))return;step=i;show=false;draw();card.scrollIntoView({block:'start'})}
 function markup(step){
 let s=''
-if(!step)s=(online?'<div class=hint><b>Private review and automatic saving</b><p>When you select Check eligibility and save, a copy of your report, name and answers is saved automatically to the checker owner’s private dashboard. This includes pay, visa, travel and maternity leave details. The suitability answer stays on this device. Later completed changes update the same report while this page is open. Reports expire after 30 days and are cleared on the next dashboard visit.</p><p>For a check without saving, download the <a href="https://ilr-workspace-k73p.mintycuckoo3.chatgpt.site/offline.html" download>offline version</a> and open the file locally.</p><label><input style="display:inline;width:auto;height:auto" id=consent type=checkbox '+(a.consent?'checked':'')+'> I explicitly agree to the checker owner storing and reviewing this report, including any maternity leave information I provide.</label></div>':'')+head('Your UK residence','We’ll work out your earliest date from your visa history.')+'<label>Name<input data-k="display" type="text" maxlength="50" autocomplete="off" value="'+(validName(a.display)?a.display.replaceAll('"','&quot;'):'')+'"></label>'+pair(input('start','When did your qualifying visa period start?','date','Use the first visa that counts towards settlement. Include any delay before entering the UK under Absences.'),input('expiry','When does your current visa expire?'))+select('route','Does your qualifying period include other visas or gaps?',['No – continuous Skilled Worker, Health and Care or Tier 2 (General)','Yes – a combination of eligible work visas','Other visas, gaps or unsure'],'Student, Graduate and dependant time does not normally count towards this route.')+(today>switchDay?input('previous','If your visa changed after 27 January 2027, when was the old visa due to expire? (Optional)','date','Only complete this if the visa you held on that day has since changed.'):'')+select('history','Have you ever had a visa or settlement application refused?',['No','Yes','Unsure'],'Include refusals before 27 January 2027.')+(a.history==2?select('kind','Which applications were refused?',['Only other applications, no Skilled Worker settlement refusal','Skilled Worker settlement, all submitted before 27 January 2027','Skilled Worker settlement, at least one submitted on or after 27 January 2027','Unsure'],'Use the date you applied, even if the decision came later. An earlier refusal does not automatically rule you out.'):'')+hint('You must be in the UK with valid permission when you apply. We assume your current visa stays unchanged until its expiry date. If it changes, check the deadline again.')
+if(!step)s=(online?'<div class=hint><b>Private review and automatic saving</b><p>When you select Check eligibility and save, a copy of your report, name and answers is saved automatically to the checker owner’s private dashboard. This includes pay, visa, travel, maternity and other leave dates. The suitability answer stays on this device. Later completed changes update the same report while this page is open. Reports expire after 30 days and are cleared on the next dashboard visit.</p><p>For a check without saving, download the <a href="https://ilr-workspace-k73p.mintycuckoo3.chatgpt.site/offline.html" download>offline version</a> and open the file locally.</p><label><input style="display:inline;width:auto;height:auto" id=consent type=checkbox '+(a.consent?'checked':'')+'> I explicitly agree to the checker owner storing and reviewing this report, including any maternity and other leave information I provide.</label></div>':'')+head('Your UK residence','We’ll work out your earliest date from your visa history.')+'<label>Name<input data-k="display" type="text" maxlength="50" autocomplete="off" value="'+(validName(a.display)?a.display.replaceAll('"','&quot;'):'')+'"></label>'+pair(input('start','When did your qualifying visa period start?','date','Use the first visa that counts towards settlement. Include any delay before entering the UK under Absences.'),input('expiry','When does your current visa expire?'))+select('route','Does your qualifying period include other visas or gaps?',['No – continuous Skilled Worker, Health and Care or Tier 2 (General)','Yes – a combination of eligible work visas','Other visas, gaps or unsure'],'Student, Graduate and dependant time does not normally count towards this route.')+select('history','Have you ever had a visa or settlement application refused?',['No','Yes','Unsure'],'Include refusals before 27 January 2027.')+(a.history==2?select('kind','Which applications were refused?',['Only other applications, no Skilled Worker settlement refusal','Skilled Worker settlement, all submitted before 27 January 2027','Skilled Worker settlement, at least one submitted on or after 27 January 2027','Unsure'],'Use the date you applied, even if the decision came later. An earlier refusal does not automatically rule you out.'):'')+hint('You must be in the UK with valid permission when you apply. We assume your current visa stays unchanged until its expiry date. If it changes, check the deadline again.')
 if(step===1)s=head('Employment and pay','Enter your job code and contracted pay. We’ll calculate the rate for your hours.')+input('soc','Four-digit SOC 2020 code','text','Search by job title or type the four-digit code. Confirm it against your Certificate of Sponsorship.').replace('maxlength="4"','list="jobs" autocomplete="off"').replace('inputmode="numeric"','')+'<datalist id=jobs>'+Object.entries(allJobs).map(([k,j])=>'<option value="'+k+'">'+j.n+'</option>').join('')+'</datalist>'+pair(input('salary','Gross annual salary (£)','number','Enter your normal guaranteed pay before tax, not temporary maternity pay.'),input('hours','Contracted hours per week','number','Use the weekly hours on your sponsorship record.'))+'<div class=data id=follow></div><div id=payBox aria-live=polite></div>'+select('sponsor','Is your sponsor licensed and able to confirm ongoing employment and qualifying pay?')
-if(step===2)s=head('Absences and leave','Include holidays, work travel and any initial delay in entering the UK.')+trips.map((t,i)=>'<div class=trip><div class=line><b>Absence '+(i+1)+'</b><button class=push onclick="trips.splice('+i+',1);draw()">Remove</button></div>'+pair(input(i+'-out','Left UK','date','',t.out),input(i+'-back','Returned','date','',t.back))+'<label>Reason<select data-k="'+i+'-why"><option value="">Select a reason</option>'+['Holiday or personal','Business travel','Initial entry delay','Potential CR 3.4 exception'].map((v,j)=>'<option value="'+j+'" '+(String(j)===String(t.why)?'selected':'')+'>'+v+'</option>').join('')+'</select></label><small id="days'+i+'"></small></div>').join('')+'<button onclick="trips.push({why:undefined});a.complete=\'\';draw()">＋ Add absence</button>'+select('complete','Is the entire travel record complete, including planned trips up to application?',yes,'Choose Yes with no entries if you have no absences.')+maternityFields()+select('leave','Any other unpaid leave, reduced pay or extended leave from work?',['No','Yes, confirmed compliant and pay unaffected for settlement','Yes, needs review or unsure'],'Leave spent in the UK does not count as travel. Check sponsor compliance and any salary adjustment separately.')+hint('The calculation counts full days abroad in rolling 12-month periods. Overlapping dates count once. Potential exceptions remain included pending review.')
-if(step===3)s=head('Final checks','Answer for the date shown in your assessment.')+select('life','Life in the UK test',['Passed','Confirmed exemption','Not yet passed','Unsure'])+select('english','English language test or other evidence'+(assess().d<'2027-03-26'?' (optional)':''),englishOptions,(assess().d<'2027-03-26'?'The date checked is before 26 March 2027. You can skip this question. ':'')+'From 26 March 2027 you need B2 speaking and listening unless exempt. Choose one method. A successful visa alone does not confirm B2. For a UK degree, keep your certificate, transcript or official award letter.')+select('issues','Any suitability concerns, overstaying, immigration breaches or criminal history?')+select('complex','Any salary deductions, unusual hours, self-employment or other special circumstances?')+hint('Select Check eligibility to see the rules, any gaps and possible earlier options. You can return to any section.')
+if(step===2)s=head('Absences and leave','Include holidays, work travel and any initial delay in entering the UK.')+trips.map((t,i)=>'<div class=trip><div class=line><b>Absence '+(i+1)+'</b><button class=push onclick="trips.splice('+i+',1);draw()">Remove</button></div>'+pair(input(i+'-out','Left UK','date','',t.out),input(i+'-back','Returned','date','',t.back))+'<label>Reason<select data-k="'+i+'-why"><option value="">Select a reason</option>'+['Holiday or personal','Business travel','Initial entry delay','Potential CR 3.4 exception'].map((v,j)=>'<option value="'+j+'" '+(String(j)===String(t.why)?'selected':'')+'>'+v+'</option>').join('')+'</select></label><small id="days'+i+'"></small></div>').join('')+'<button onclick="trips.push({why:undefined});a.complete=\'\';draw()">＋ Add absence</button>'+select('complete','Is the entire travel record complete, including planned trips up to application?',yes,'Choose Yes with no entries if you have no absences.')+maternityFields()+hint('The calculation counts full days abroad in rolling 12-month periods. Overlapping dates count once. Potential exceptions remain included pending review.')
+if(step===3)s=head('Final checks','Answer for the date shown in your assessment.')+changeFields()+select('life','Life in the UK test',['Passed','Confirmed exemption','Not yet passed','Unsure'])+select('english','English language test or other evidence'+(assess().d<'2027-03-26'?' (optional)':''),englishOptions,(assess().d<'2027-03-26'?'The date checked is before 26 March 2027. You can skip this question. ':'')+'From 26 March 2027 you need B2 speaking and listening unless exempt. Choose one method. A successful visa alone does not confirm B2. For a UK degree, keep your certificate, transcript or official award letter.')+select('issues','Any suitability concerns, overstaying, immigration breaches or criminal history?')+select('complex','Any salary deductions, unusual hours, self-employment or other special circumstances?')+hint('Select Check eligibility to see the rules, any gaps and possible earlier options. You can return to any section.')
 return s}
 function draw(){
 steps.innerHTML=labels.map((l,i)=>'<button onclick="go('+i+')" class="'+(i===step?'active':'')+'"><b>'+(i+1)+'</b>'+l+'</button>').join('')
@@ -386,12 +500,13 @@ if(k==='soc'&&!/^\d{4}$/.test(el.value)){a.soc='';show=false;update();return}
 if(k==='listed')delete a.legacyJob
 if(k==='soc')for(let name of ['nation','band','whole','health','listed','beforeMay','legacyJob','sameSponsor','earned','fte','sen'])delete a[name]
 if(k==='nation')delete a.band
-if(k==='start'||k==='mat'){delete a.timing;delete a.reduction;delete a.confirmed;delete a.returnPay;delete a.priorPay}
-if(k==='timing'||k==='confirmed')delete a.returnPay
-if(k==='timing')delete a.confirmed
-if(k==='reduction')delete a.priorPay
+if(['start','mat','leave'].includes(k)||/^(mat|leave)\d+_/.test(k))resetPay()
+if(k==='confirmed')delete a.returnPay
+if(k==='changed'||k==='start')delete a.previous
+if(k==='start')delete a.changed
 if(k.includes('-')){let [i,key]=k.split('-');trips[i][key]=el.value}else a[k]=el.value
-show=false;if(['history','mat','timing','confirmed','reduction'].includes(k))draw();else update(!['earned','fte','salary','hours','band','health','legacyJob','transition','sen','sponsor'].includes(k))}
+if(step===2&&el.type==='date'&&k.includes('_'))document.getElementById('leaveExtra').innerHTML=leaveQuestions()
+show=false;if(['history','mat','leave','confirmed','changed'].includes(k)||/_(open|pay|reason)$/.test(k))draw();else update(!['earned','fte','salary','hours','band','health','legacyJob','transition','sen','sponsor'].includes(k))}
 function finish(){if(step!==3||!gate())return;show=true;update();completeCheck();result.focus();result.scrollIntoView({block:'start'})}
 function travel(start,end){
 let all=new Set(),bad=false,special=false
@@ -407,7 +522,8 @@ return {max,peak,bad,special,total:list.length}}
 
 function assess(){
 let start=valid(a.start)?a.start:null,five=start&&shift(start,5),ten=start&&shift(start,10),early=five&&shift(five,0,-28),d=early&&early>today?early:today,newer=d>=switchDay,late=five&&shift(five,0,28),long=newer&&ten&&d>=shift(ten,0,-28),pay=payInfo(start,d,newer,long),group=pay.group,special=group==2,limited=newer&&!special&&!long
-let expiry=today>switchDay&&valid(a.previous)?a.previous:a.expiry
+const changed=limited&&changeApplies()&&a.changed!=1
+let expiry=changed?(valid(a.previous)?a.previous:null):a.expiry
 let held=start&&start<=switchDay&&valid(expiry)&&expiry>=switchDay?expiry:null
 let refused=a.history==2&&a.kind==3
 if(held&&five&&five<=held&&held>late)late=held
@@ -434,7 +550,7 @@ if(!a.kind||a.kind==4)review.push('Check which application was refused and when 
 else if(!refused)review.push('This refusal does not automatically block the five-year option. Check the reason in the decision letter, especially any concerns about false information or gaps in permission.')
 else if(!limited||today<switchDay)review.push('Check the refusal dates and reasons. The specific restriction concerns Skilled Worker settlement applications submitted from 27 January 2027.')
 }
-if(limited&&start&&start<=switchDay&&today>switchDay&&!a.previous&&held&&d>shift(five,0,28))review.push('Confirm the expiry of the visa held on 27 January 2027 before relying on extra time.')
+if(limited&&changed&&five)review.push('The standard deadline is '+fmt(shift(five,0,28))+'. '+(held&&held>shift(five,0,28)?'The original expiry of '+fmt(held)+' may be relevant. ':'')+'Confirm whether any extra time survives a replacement grant. Do not rely on the new expiry date.')
 next.push('Apply from inside the UK. Check that your Skilled Worker permission is still valid on the day you apply.')
 if(long)review.push('Check the ten-year requirements again before applying, as future rules may change.')
 if(a.route!=1)review.push('Verify the full route history, breaks and qualifying start under SW 21. Mixed histories need manual checking.')
@@ -443,25 +559,16 @@ if(limited){
 if(refused&&today>=switchDay)fail.push('SW 19.2(e) bars this limited five-year application following a qualifying refusal.')
 
 
-if(late&&d>late)fail.push('The limited five-year application window ended on '+fmt(late)+' (SW 19.2).')
+if(late&&d>late&&!(changed&&!held))fail.push('The limited five-year application window ended on '+fmt(late)+' (SW 19.2).')
 
-if(!refused&&late&&d<=late&&a.expiry>=d)next.push('Your estimated five-year deadline is '+fmt(late)+'. Check the visa held on 27 January 2027 before relying on extra time.')
+if(!changed&&!refused&&late&&d<=late&&a.expiry>=d)next.push('Your estimated five-year deadline is '+fmt(late)+'. Check the visa held on 27 January 2027 before relying on extra time.')
 }
 
-if(newer&&!long&&group==4){
-if(!['6135','6136','6145','6146'].includes(a.soc))review.push('The code does not match the care pathway. Recheck the occupation.')
-if(a.mat==1&&a.reduction==3){
-next.push('For the care worker earnings check, use the 12 months ending at the start of the first period of reduced pay. See SW 23A.7(b).')
-if(!a.priorPay||+a.priorPay<25000)review.push('Check your previous 12 months of sponsor earnings against £25,000 with an adviser.')
-else pass.push('Your earlier 12 months of earnings reached £25,000.')
-}else if(a.mat==1&&a.reduction==2)review.push('Your care worker earnings may be assessed in proportion to the time outside the reduced-pay period. Ask your sponsor for the pay breakdown under SW 23A.7(a).')
-else if(a.mat==1&&a.reduction!=1)review.push('Have your reduced-pay periods checked under SW 23A.7 before relying on the care worker earnings test.')
-else if(!a.earned||+a.earned<25000)review.push('Check whether your care worker earnings meet £25,000 or qualify for a permitted adjustment.');else pass.push('Reported sponsor earnings reached the separate £25,000 care worker requirement.')}
+reviewLeave(group,review,pass,next)
 if(newer&&!long&&[2,3,4].includes(+group))review.push('Confirm every grant matches SW 21.2 or 21.3, including the relevant table, cut-off and Skilled Worker history.')
 if(a.hours>48||a.hours>168||a.complex!=2)review.push('Check special pay conditions, deductions and hours under SW 14. Pay for hours above 48 may be restricted.')
-if(a.mat==3||a.mat==1&&![1,2,3].includes(+a.timing))review.push('Confirm maternity leave and return dates with your sponsor so the correct salary can be used.')
-if(recent()&&!(payUsed()>0))review.push('Ask your sponsor to confirm your annual salary on return from maternity leave. We have left your pay check open.')
-if(recent()&&payUsed()>0)next.push('Keep written confirmation of your salary on return from maternity leave. Recheck your pay if you apply later.')
+if(recent()&&!(payUsed()>0))review.push('Ask your sponsor to confirm your annual salary on return from leave. We have left your pay check open.')
+if(recent()&&payUsed()>0)next.push('Keep written confirmation of your salary on return from leave. Recheck your pay if you apply later.')
 if(!target||!a.salary||+a.salary<0||!(a.hours>0&&a.hours<=168))review.push('Complete your job code, salary, contracted hours and any follow-up questions. If a rate is unavailable, seek advice.')
 else if(!payUsed()){}
 else if(+payUsed()<target){let gap=money(Math.round((target-payUsed())*100)/100)
@@ -473,7 +580,7 @@ if(t.bad||a.complete!=1)review.push('Complete your travel dates and check you ar
 if(t.special||from&&from<'2018-01-11')review.push('Review CR 3 exceptions or older permissions. No days have been exempted automatically.')
 if(t.max>180)(t.special||from<'2018-01-11'?review:fail).push(t.max+' days outside the UK in the 12 months ending '+fmt(t.peak)+'. Check CR 3.4 evidence and reassess your qualifying start.')
 else if(!t.bad&&a.complete==1&&start)pass.push(t.total+' full days abroad. Peak of '+t.max+' in any 12 months'+(t.peak?' ending '+fmt(t.peak):'')+' (CR 3).')
-if(!a.leave||a.leave==3)review.push('Check unpaid leave, sponsor reporting and reduced pay.')
+
 if(a.life==3)fail.push('Pass the Life in the UK test unless exempt.');else if(![1,2].includes(+a.life))review.push('Confirm Life in the UK evidence.')
 if(d>='2027-03-26')englishCheck(+a.english,pass,review,fail)
 else {pass.push('English · The B2 settlement rule does not apply on the date checked.');let later=[],checks=[],missing=[];englishCheck(+a.english,later,checks,missing);next.push('If applying on or after 26 March 2027 · '+(later[0]||checks[0]||missing[0]))}
@@ -489,6 +596,7 @@ function update(refresh=true){
 if(staleRules())document.getElementById('ruleStatus').textContent='Rules review overdue · check GOV.UK'
 
 let r=assess(),{d,newer,five,ten,early,late,long,limited,special,fail,review,pass,next,t,rate,target,floor,start,held}=r
+
 if(step===1&&document.getElementById('payBox')){
 if(refresh)document.getElementById('follow').innerHTML=r.pay.extra
 document.getElementById('payBox').innerHTML=ratePanel(r.pay)
@@ -496,7 +604,7 @@ document.getElementById('payBox').innerHTML=ratePanel(r.pay)
 let title=!show&&start?'In progress':!start?'Awaiting details':fail.length?'You don’t meet all the checks':review.length?'A few things to check':'You may qualify'
 statusText.textContent=title
 let rule=!newer?'Earlier five-year rules · SW 24.3':long?'Ten-year rules · SW 24.3':'Five-year rules · SW 23A.3'
-let windowEnd=!five?'—':special?'Table 3 exception':late<switchDay&&!held?'Check permission':fmt(late)
+let windowEnd=limited&&changeApplies()&&a.changed!=1&&five?fmt(shift(five,0,28))+' (standard · check any extension)':!five?'—':special?'Table 3 exception':late<switchDay&&!held?'Check permission':fmt(late)
 summaryBox.innerHTML=metric('Date checked',start?fmt(d):'—')+'<hr>'+metric('Five years reached',fmt(five))+metric('Earliest date by residence',fmt(early))+metric('Ten years reached',fmt(ten))+(!start?'':'<small>We check the earliest date based on residence, or today if that date has passed.</small>')+'<hr>'+metric('Peak days abroad',a.complete==1||trips.length?t.max+' / 180':'—')+metric('Salary required',target?money(target):'—')+hint(!start?'Enter your qualifying start date to see your application timeline.':(fail.length?'Finish all sections to see what needs attention.':review.length?'Complete the remaining checks to see your options.':'Your answers look promising. Check your full result below.'))
 gate()
 if(online)document.getElementById("feedback").hidden=!show
@@ -511,7 +619,7 @@ return '<div class=gauge><h3>'+label+'</h3><div class=big>'+value+'</div><div cl
 let pay=gauge(recent()?'Annual pay on return':'Your annual pay',hasPay?money(+payUsed())+' <small>Target '+money(target)+'</small>':'More details needed',hasPay?payUsed()/target:0,hasPay?(gap>0?'You are '+money(gap)+' below the amount needed.':gap===0?'You meet the pay target exactly.':'You are '+money(-gap)+' above the pay target.')+' This uses the job code and hours you entered.':'Confirm the outstanding employment or leave details.',gap>0)
 let daysBox=gauge('Most days abroad in 12 months',hasDays?t.max+' <small>of 180 days</small>':'Travel record incomplete',hasDays?t.max/180:0,hasDays?(t.max>180?'You are '+(t.max-180)+' days over the usual limit. Check if an exception applies.':t.max===180?'You are exactly at the usual limit.':'Within the usual limit for the dates entered.')+(t.peak?' Peak period ended '+fmt(t.peak)+'.':'')+' Total full days abroad across the period checked: '+t.total+'.':'Confirm all your trips, including any planned before you apply.',t.max>180)
 let line=(label,date)=>'<div class=event><b>'+date+'</b><span>'+label+'</span></div>'
-let timeline=!start?hint('Enter your visa start date to see when you could apply.'):'<div class=timeline>'+line('Earliest date based on time alone',fmt(early))+line('Five years complete',fmt(five))+(special?'':line('Five-year deadline under the January rules',windowEnd))+line('Ten years complete',fmt(ten))+'</div>'+hint(special?'If all five years qualify under Table 3, the special deadline does not apply. Check your full job history.':(held&&late===held&&late>shift(five,0,28)?'The visa you held on 27 January 2027 may give you until '+fmt(held)+', beyond the usual 28 days.':'The usual deadline is 28 days after five years. A qualifying visa held on 27 January 2027 may give you longer.')+' You must still have valid permission. A visa extension does not automatically move this deadline.')
+let timeline=!start?hint('Enter your visa start date to see when you could apply.'):'<div class=timeline>'+line('Earliest date based on time alone',fmt(early))+line('Five years complete',fmt(five))+(special?'':line('Five-year deadline under the January rules',windowEnd))+line('Ten years complete',fmt(ten))+'</div>'+hint(special?'If all five years qualify under Table 3, the special deadline does not apply. Check your full job history.':(limited&&changeApplies()&&a.changed!=1?'Confirm any extension of the standard deadline before relying on it.':held&&late===held&&late>shift(five,0,28)?'The visa you held on 27 January 2027 may give you until '+fmt(held)+', beyond the usual 28 days.':'The usual deadline is 28 days after five years. A qualifying visa held on 27 January 2027 may give you longer.')+' You must still have valid permission. A visa extension does not automatically move this deadline.')
 let meaning=!start?'Enter your starting date first.':fail.length?'Your answers show a problem for '+fmt(d)+'. See what you can do below.':review.length?'We need more information before we can say whether you may qualify on '+fmt(d)+'.':'Your answers meet the checks covered here for '+fmt(d)+'. Confirm your documents and the latest rules before applying.'
 let explain=x=>x.replace('SW 19.2(e) bars this limited five-year application following a qualifying refusal.','Your previous refusal appears to prevent another application under this five-year option. Get advice before applying again.').replace('The ongoing sponsorship and pay confirmation requirement is unmet.','Your employer needs to confirm your job and pay will continue and hold a valid sponsor licence.').replace('The limited five-year application window ended','The deadline for this five-year option was').replace('Check CR 3.4 evidence and reassess your qualifying start.','Check if any trips can be excluded or if you need to count from a later date.').replace('A genuine pay increase of','A genuine pay rise of').replace('if effective and evidenced within the window','if it takes effect and you can prove it before the deadline').replace('Confirm suitability and have any immigration or criminal issues reviewed.','Tell us about any past immigration or criminal issues. Get advice if you have concerns.').replace('Confirm Life in the UK evidence.','Confirm whether you passed the Life in the UK test or are exempt.').replace('Verify your SOC code and pay against the relevant official table. The rate is supplied by you.','Check your job code and pay rate in the official list.').replace('annual checkpoints','possible years')
 let tasks=fail.concat(review).map(explain).map(x=>x.replace('Verify the full route history, breaks and qualifying start under SW 21. Mixed histories need manual checking.','Check which of your visas count towards settlement and whether any gaps affect your start date.').replace('Confirm the historic permission dates, particularly if a new grant replaced that permission.','Check when your old visa ended, especially if you changed visas.').replace('Check special pay conditions, deductions and hours under SW 14. Pay for hours above 48 may be restricted.','Check how deductions and unusual working hours affect your pay. Some pay for hours above 48 a week may not count.').replace('Confirm whether a qualifying Skilled Worker settlement refusal applies.','Tell us whether you were refused settlement after applying as a Skilled Worker on or after 27 January 2027.').replace('Check the expiry of permission held on 27 January 2027 before ruling out the extended window.','Check when the visa you held on 27 January 2027 expires. You may have more time.'))
