@@ -1,0 +1,418 @@
+<!doctype html><html lang=en-GB><meta charset=utf-8><meta name=referrer content=no-referrer><meta name=viewport content="width=device-width,initial-scale=1"><title>ILR eligibility checker | Skilled Worker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f8;color:#102e40;font:16px/1.5 Arial,sans-serif}main,.top{width:min(1150px,93%);margin:auto}header{background:white;border-bottom:1px solid #dbe4e6}.top,.line,nav,button{display:flex;align-items:center;gap:12px}.top{height:72px;font-size:21px;font-weight:bold;letter-spacing:-.6px}.push{margin-left:auto}.tag,small,summary,button,label{font-size:14px;letter-spacing:0}small,p{color:#506678}small{display:block;font-weight:400;margin-top:5px}button,summary{cursor:pointer;font-weight:600}button{justify-content:center;border:1px solid #cfdbdf;color:inherit;background:white;border-radius:9px;padding:12px 17px}button:hover{background:#e2f4f2}button.go{background:#00796f;color:white;border:none;padding:14px 23px}button.go:hover{background:#005e55}.intro{padding:35px 0 25px}.tag{text-transform:uppercase;letter-spacing:1.6px;font-size:12px;font-weight:bold;color:#00756d}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4vw,46px);letter-spacing:-1.9px;line-height:1.25;margin:6px 0}h2{font-size:24px;letter-spacing:-.7px}h3{font-size:18px}section{display:grid;grid-template-columns:1.55fr 1fr;gap:25px;align-items:start}article,aside,details{background:white;border:1px solid #dae3e7;border-radius:17px;box-shadow:0 4px 14px #122e4005;overflow:hidden}nav{padding:0 24px;border-bottom:1px solid #dfe8ea;justify-content:space-between;gap:4px}nav button{border:none;border-bottom:3px solid transparent;padding:20px 2px;border-radius:0;gap:7px;color:#536979}nav b{display:grid;place-items:center;background:#eef2f5;border-radius:50%;width:25px;height:25px}nav .active{color:#00796f;border-color:currentColor}.active b{background:#00796f;color:white}.pad{padding:27px 29px}#fields{display:grid;gap:21px}label{display:block;font-weight:600;min-width:0}input,select{width:100%;display:block;min-width:0;font:400 16px Arial;background:white;border:1px solid #bdcdd3;border-radius:8px;color:#183549;padding:12px;margin-top:7px;height:47px}select{appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%233b5867' fill='none' stroke-width='1.7'/%3E%3C/svg%3E") no-repeat right 11px center;padding-right:32px}input:focus,select:focus{outline:2px solid #02887a}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.actions{border-top:1px solid #e0e7e9;padding:20px 28px}.banner{position:relative;background:#10364a;color:white;padding:26px;overflow:hidden;min-height:166px}.banner svg{position:absolute;width:245px;right:-22px;bottom:-5px;opacity:.57;filter:hue-rotate(-30deg)}.banner div,.banner h2{position:relative;max-width:76%}.banner .tag{color:#89e3d1;margin-bottom:12px}.banner h2{font-size:27px;line-height:1.22;max-width:67%}.data{display:grid;gap:17px}.metric{display:flex;justify-content:space-between;gap:10px;font-size:15px}.metric b{text-align:right}.hint,.trip,.warn{padding:15px;border-radius:10px;background:#e8f6f3;color:#185c59;font-size:14px}.warn{background:#fff3de;color:#794911}.trip{display:grid;gap:14px;background:#f1f6f7;color:inherit}a{color:#006e67}details{margin-top:16px;padding:17px 22px;border-radius:12px}summary{font-size:16px}details p,li{margin:10px 0;font-size:15px}footer{margin:22px 0 45px}#result:empty{display:none}#result{margin-top:24px}#result .pair{align-items:start}.bad{color:#963e23}.ok{color:#00766c}.line{flex-wrap:wrap}ul{padding-left:19px}aside{position:sticky;top:12px}hr{border:0;border-top:1px solid #dbe6e9;width:100%;margin:0}
+@media(max-width:980px){section{grid-template-columns:1fr}.top small{display:none}aside{position:static}.banner{min-height:140px}}
+@media(max-width:610px){.pad,.actions{padding:18px}nav{padding:0 9px}nav button{flex-direction:column;font-size:13px;padding:12px 1px}.pair{grid-template-columns:1fr}.intro{padding:22px 0}.top{font-size:18px}.top button{padding:10px}.banner svg{width:195px}.metric{font-size:14px}.banner h2{font-size:23px}input{max-width:100%}section,article,#fields,.pair{min-width:0;grid-template-columns:minmax(0,1fr)}}
+ 
+.report{display:grid;gap:20px}.report h2{font-size:30px}.report p{margin:6px 0}.report h2+p{margin-top:-14px}.timeline{display:grid;grid-template-columns:repeat(4,1fr)}.event{position:relative;padding:17px 10px 0 0;border-top:3px solid #95cdc6}.event:last-child{border-color:transparent}.event:before{content:"";position:absolute;top:-10px;left:0;width:13px;height:13px;border:2px solid white;background:#00796f;border-radius:100%;box-shadow:0 0 0 1px #00796f}.event span{display:block;color:#506678;font-size:14px}.gauge{background:#f3f7f9;padding:19px;border-radius:13px;height:100%}.big{font-size:23px;font-weight:bold;margin:12px 0}.big small{display:inline}.rail{height:11px;overflow:hidden;border-radius:10px;background:#d7e1e6;margin-bottom:12px}.rail div{height:100%}.report details{margin:0}#result:focus{outline:0}
+@media(max-width:680px){.timeline{grid-template-columns:1fr;padding-left:10px}.event{border:0;border-left:3px solid #95cdc6;padding:0 0 22px 20px}.event:before{left:-10px;top:2px}.event:last-child{padding-bottom:0}}
+@media print{header,.intro,section,footer,#rules,button{display:none!important}body,article{background:white;overflow:visible;border:none}*{print-color-adjust:exact}.report{display:block}.report>*{margin:15px 0}.report h2+p{margin:0}.gauge,.timeline,.warn{break-inside:avoid}}
+button:disabled,button.go:disabled{background:#eef2f4;color:#566775;cursor:not-allowed;border-color:#dce4e7}nav button:disabled{background:transparent;color:#647787;border-color:transparent}#missing{color:#92421d;margin:0;font-weight:bold}#missing:empty{display:none}[aria-invalid=true]{border-color:#b64b20}
+@media print{.share{display:none!important}} .share button{margin-top:12px} .share{overflow-wrap:anywhere}#recordBar{position:sticky;top:0;z-index:5;margin-bottom:14px}#recordBar button{margin:0}#sync{flex:1}button[hidden]{display:none!important}</style>
+<header><div class=top><svg width=36 height=39 viewBox="0 0 36 40"><path fill="#00796f" d="M18 1L34 7V19Q34 31 18 39Q2 31 2 19V7Z"/><path d="M10 19l6 6 11-12" stroke="white" fill="none" stroke-width="3.5" stroke-linecap="round"/></svg>ILR Checker<div class=push></div><small>Rules checked 14 December 2026</small><button onclick="resetAll()">↻ &nbsp; Start again</button></div></header>
+<main><div class=intro><div class=tag>Skilled Worker · Main applicant</div><h1>Check your ILR eligibility</h1><p>Find your earliest application date, check your absences and explore routes to settlement.</p></div>
+<div id=recordBar hidden class=share><div class="line hint"><strong id=sync role=status></strong><button id=retry hidden onclick="schedule(true)">Retry</button><button onclick="withdraw()">Delete saved report</button></div></div><section><article id=card><nav id=steps></nav><div class=pad id=fields></div><div class="line actions" id=actions></div></article>
+<aside><div class=banner><svg id=sky viewBox="0 0 600 254"></svg><div class=tag>Your assessment</div><h2 id=statusText>Awaiting details</h2></div><div id=summaryBox class="pad data" aria-live=polite></div></aside></section>
+<div id=result tabindex=-1></div>
+<details id=rules><summary>Rules and official sources</summary>
+<p>Checked 14 December 2026. The application date determines which rules this estimate uses. Later changes may affect future applications.</p>
+<p><a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-skilled-worker" target=_blank>Appendix Skilled Worker</a> · SW 19–25, including SW 24.3 salary rows and SW 22A English.</p>
+<p><a href="https://assets.publishing.service.gov.uk/media/6b1a786e03ce23c9c0f8b32b/E03741972__HC_791__-_Immigration_Rules_Changes__Web_Accessible_.pdf#page=12" target=_blank>HC 791, APP SW10–15</a> · Five-year limits, special occupations and ten-year pathway from 27 January 2027.</p>
+<p><a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-part-suitability" target=_blank>Statutory leave</a> · SUI 36.1, SW 24.4(b), SW 23A.4(b) and SW 23A.7.</p>
+<p><a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-continuous-residence" target=_blank>Continuous residence</a> · CR 2–4, early applications, absence limits and exceptions.</p>
+<p><a href="https://www.gov.uk/government/consultations/earned-settlement/outcome/a-fairer-pathway-to-settlement-government-response-to-the-consultation" target=_blank>Earned settlement response</a> · Wider policy plans, separate from the scheduled rules.</p><p>Occupation data from <a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-skilled-occupations">Appendix Skilled Occupations</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. This copy does not update automatically.</p></details>
+<footer><small>Independent planning tool for Skilled Worker main applicants. Online checks save a named report for private review. Local files run offline. Check your evidence and the latest rules with a <a href="https://www.gov.uk/find-an-immigration-adviser">regulated immigration adviser</a> before applying.</small></footer></main><script>function validName(s){return typeof s==='string'&&s.trim().length<=50&&/\p{L}/u.test(s)&&/^[\p{L}\p{N}\p{M} .’'_-]+$/u.test(s)}
+
+const service='https://ilr-workspace-k73p.mintycuckoo3.chatgpt.site'
+const online=typeof location!=='undefined'&&location.protocol==='https:'&&[service,'https://sravannidamanuri-wq.github.io'].includes(location.origin)
+let session=null,saveTimer
+function message(t){let box=document.getElementById('sync');if(box)box.textContent=t}
+function newSession(){
+ return {token:Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join(''),rev:0,pending:null,busy:false}
+}
+function collectReport(){
+ const r=assess(),details=[]
+ for(let i=0;i<4;i++){
+  let box=document.createElement('div')
+  box.innerHTML=markup(i)
+  if(i===1)box.querySelector('#follow').innerHTML=r.pay.extra
+  for(let el of box.querySelectorAll('[data-k]')){
+   let k=el.dataset.k
+   if(!el.value&&k!=='previous'||!el.validity.valid)return null
+   if(k==='issues'||k==='display'||!el.value)continue
+   let label=el.closest('label').firstChild.textContent.trim()
+   if(k.includes('-'))label='Trip '+(+k.split('-')[0]+1)+' · '+label
+   let v=el.tagName==='SELECT'?el.selectedOptions[0].textContent:el.type==='date'?fmt(el.value):el.value
+   details.push([label,v])
+  }
+ }
+ if(!validName(a.display)||!rates.db[a.soc]||!r.start||r.t.bad)return null
+ return {name:a.display.trim(),date:r.d,outcome:r.fail.length?'Checks unmet':r.review.length?'Further checks':'May qualify',consent:true,
+ details:[['Assessment',r.newer?(r.long?'Ten years':'Five years under HC 791'):'Earlier five-year rules'],['First date by residence',fmt(r.early)],['Five-year anniversary',fmt(r.five)],['Ten-year anniversary',fmt(r.ten)],['Job',r.pay.job.n],['Annual salary needed',r.target?money(r.target):'Review'],['Highest days abroad in 12 months',String(r.t.max)],...details,...r.fail.map(v=>['Unmet check',v]),...r.review.filter(v=>!v.includes('criminal')).map(v=>['Review',v]),...r.pass.map(v=>['Met',v]),...r.next.map(v=>['Next step',v])]}
+}
+async function postRecord(body){
+ let res=await fetch(service+'/record',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true,signal:AbortSignal.timeout(18000)})
+ if(!res.ok)throw Error('Unable to save')
+ return res.json()
+}
+async function pushChanges(s){
+ if(s.busy||!s.pending||s!==session)return
+ let data=s.pending;s.pending=null;s.busy=true
+ try{
+ let receipt=await postRecord(data)
+ if(session===s&&s.rev===data.rev){
+ message('Saved privately for Sravan · '+receipt.ref+' · '+new Date().toLocaleTimeString('en-GB'))
+ document.getElementById('retry').hidden=true
+ }
+ }catch{
+ if(session===s&&s.rev===data.rev){message('Save unconfirmed. Keep this page open and retry before leaving.');document.getElementById('retry').hidden=false}
+ }finally{s.busy=false;if(s.pending)pushChanges(s)}
+}
+function schedule(immediate=false){
+ if(!online||!session||!a.consent)return
+ clearTimeout(saveTimer)
+ let s=session
+ const run=()=>{
+ if(session!==s||!a.consent)return;saveTimer=null
+ let report=gate()?collectReport():null
+ if(!report){message('Complete the missing answers to update your saved report.');return}
+ let snapshot=JSON.stringify(report)
+ if(!immediate&&snapshot===s.last&&!s.busy&&document.getElementById('retry').hidden){message('No further changes to save.');return}
+ s.last=snapshot
+ s.pending={...report,action:'save',token:s.token,rev:++s.rev}
+ message('Saving report…');pushChanges(s)
+ }
+ if(immediate)run();else{message('Checking changes…');saveTimer=setTimeout(run,650)}
+}
+function completeCheck(){
+ if(!online)return
+ if(!session)session=newSession()
+ document.getElementById('recordBar').hidden=false
+ schedule(true)
+}
+function clearSession(){
+ clearTimeout(saveTimer);saveTimer=null;session=null
+ if(online){document.getElementById('recordBar').hidden=true;document.getElementById('retry').hidden=true}
+}
+if(online){
+ window.addEventListener('pagehide',()=>{if(session&&saveTimer)schedule(true)})
+ window.addEventListener('beforeunload',e=>{if(saveTimer||session?.busy||session?.pending||session&&document.getElementById('retry').hidden===false){e.preventDefault();e.returnValue=true}})
+}
+async function withdraw(){
+ if(!session||!confirm('Delete the saved report and clear this form?'))return
+ let s=session;clearTimeout(saveTimer);s.pending=null
+ if(s.busy){message('Wait for saving to finish, then select Delete again.');return}
+ try{await postRecord({action:'delete',token:s.token});clearSession();a={};trips=[];go(0);alert('Report deleted.')}
+ catch{message('Could not confirm deletion. Please retry or contact the person who provided the checker.')}
+}
+
+// Contains public sector information licensed under the Open Government Licence v3.0. Appendix Skilled Occupations, 14 December 2026.
+const rates={"db":{"1111":{"1":88100,"2":60000,"n":"Chief executives and senior officials"},"1121":{"1":55000,"2":40000,"n":"Production managers and directors in manufacturing"},"1122":{"1":53400,"2":41400,"n":"Production managers and directors in construction"},"1123":{"1":54000,"2":47100,"n":"Production managers and directors in mining and energy"},"1131":{"1":75100,"2":49700,"n":"Financial managers and directors"},"1132":{"1":87300,"2":60000,"n":"Marketing, sales and advertising directors"},"1133":{"1":77200,"2":59700,"n":"Public relations and communications directors"},"1134":{"1":54700,"2":42500,"n":"Purchasing managers and directors"},"1135":{"1":44300,"2":35900,"n":"Charitable organisation managers and directors"},"1136":{"1":52900,"2":41200,"n":"Human resource managers and directors"},"1137":{"1":86000,"2":61200,"n":"Information technology directors"},"1139":{"1":74700,"2":52300,"n":"Functional managers and directors not elsewhere classified"},"1140":{"1":81400,"2":53600,"n":"Directors in logistics, warehousing and transport"},"1150":{"n":"Managers and directors in retail and wholesale","1a":36400,"2aa":29400},"1162":{"1":64000,"2":60800,"n":"Senior police officers"},"1163":{"1":61600,"2":50000,"n":"Senior officers in fire, ambulance, prison and related services"},"1171":{"1":50300,"2":41600,"n":"Health services and public health managers and directors"},"1172":{"1":43000,"2":33100,"n":"Social services managers and directors"},"1211":{"n":"Managers and proprietors in agriculture and horticulture","1a":35900,"2aa":29100},"1212":{"n":"Managers and proprietors in forestry, fishing and related services","1a":33400,"2aa":25800},"1221":{"n":"Hotel and accommodation managers and proprietors","1a":38300,"2aa":29800},"1222":{"n":"Restaurant and catering establishment managers and proprietors","1a":33400,"2aa":26100},"1223":{"n":"Publicans and managers of licensed premises","1a":36300,"2aa":30900},"1224":{"n":"Leisure and sports managers and proprietors","1a":34100,"2aa":26600},"1225":{"n":"Travel agency managers and proprietors","1a":36000,"2aa":30000},"1231":{"n":"Health care practice managers","1a":40400,"2aa":32600},"1232":{"n":"Residential, day and domiciliary care managers and proprietors","1a":40400,"2aa":32000},"1233":{"n":"Early education and childcare services proprietors","1a":33400,"2aa":25000},"1241":{"1":44900,"2":35200,"n":"Managers in transport and distribution"},"1242":{"n":"Managers in storage and warehousing","1a":35100,"2aa":29100},"1243":{"n":"Managers in logistics","1a":44900,"2aa":37300},"1251":{"n":"Property, housing and estate managers","1a":42600,"2aa":32500},"1252":{"n":"Garage managers and proprietors","1a":45600,"2aa":36300},"1253":{"n":"Hairdressing and beauty salon managers and proprietors","1a":33400,"2aa":27000},"1254":{"1":48300,"2":39700,"n":"Waste disposal and environmental services managers"},"1255":{"1":44900,"2":37000,"n":"Managers and directors in the creative industries"},"1256":{"n":"Betting shop and gambling establishment managers","1a":33400,"2aa":27100},"1257":{"n":"Hire services managers and proprietors","1a":33400,"2aa":28200},"1258":{"n":"Directors in consultancy services","1a":70100,"2aa":44600},"1259":{"n":"Managers and proprietors in other services not elsewhere classified","1a":41700,"2aa":33100},"2111":{"1":39900,"2":31300,"n":"Chemical scientists"},"2112":{"1":40300,"2":30700,"n":"Biological scientists"},"2113":{"1":45900,"2":35100,"n":"Biochemists and biomedical scientists"},"2114":{"1":54600,"2":41500,"n":"Physical scientists"},"2115":{"1":40400,"2":28000,"n":"Social and humanities scientists"},"2119":{"1":41500,"2":33700,"n":"Natural and social science professionals not elsewhere classified"},"2121":{"1":50400,"2":39200,"n":"Civil engineers"},"2122":{"1":46800,"2":38400,"n":"Mechanical engineers"},"2123":{"1":58700,"2":47100,"n":"Electrical engineers"},"2124":{"1":52000,"2":41200,"n":"Electronics engineers"},"2125":{"1":45000,"2":36500,"n":"Production and process engineers"},"2126":{"1":52400,"2":43400,"n":"Aerospace engineers"},"2127":{"1":51900,"2":40600,"n":"Engineering project managers and project engineers"},"2129":{"1":46100,"2":37500,"n":"Engineering professionals not elsewhere classified"},"2131":{"1":58200,"2":42600,"n":"IT project managers"},"2132":{"1":55000,"2":43000,"n":"IT managers"},"2133":{"1":54900,"2":42400,"n":"IT business analysts, architects and systems designers"},"2134":{"1":54700,"2":40000,"n":"Programmers and software development professionals"},"2135":{"1":48500,"2":35300,"n":"Cyber security professionals"},"2136":{"1":41200,"2":34500,"n":"IT quality and testing professionals"},"2137":{"1":45600,"2":38100,"n":"IT network professionals"},"2139":{"1":52300,"2":38700,"n":"Information technology professionals not elsewhere classified"},"2141":{"1":43800,"2":31300,"n":"Web design professionals"},"2142":{"1":33400,"2":26200,"n":"Graphic and multimedia designers"},"2151":{"1":36000,"2":29800,"n":"Conservation professionals"},"2152":{"1":37200,"2":31400,"n":"Environment professionals"},"2161":{"1":54400,"2":40000,"n":"Research and development (R&D) managers"},"2162":{"1":43600,"2":37400,"n":"Other researchers, unspecified discipline"},"2211":{"n":"Generalist medical practitioners","tb":"3","kind":"other"},"2212":{"n":"Specialist medical practitioners","tb":"3","kind":"other"},"2221":{"n":"Physiotherapists","tb":"3","kind":"band"},"2222":{"n":"Occupational therapists","tb":"3","kind":"band"},"2223":{"n":"Speech and language therapists","tb":"3","kind":"band"},"2224":{"n":"Psychotherapists and cognitive behaviour therapists","tb":"3","kind":"band"},"2225":{"n":"Clinical psychologists","tb":"3","kind":"band"},"2226":{"n":"Other psychologists","tb":"3","kind":"band"},"2229":{"n":"Therapy professionals not elsewhere classified","tb":"3","kind":"band"},"2231":{"n":"Midwifery nurses","tb":"3","kind":"band"},"2232":{"n":"Registered community nurses","tb":"3","kind":"band"},"2233":{"n":"Registered specialist nurses","tb":"3","kind":"band"},"2234":{"n":"Registered nurse practitioners","tb":"3","kind":"band"},"2235":{"n":"Registered mental health nurses","tb":"3","kind":"band"},"2236":{"n":"Registered children’s nurses","tb":"3","kind":"band"},"2237":{"n":"Other registered nursing professionals","tb":"3","kind":"band"},"2240":{"1":49500,"2":38000,"n":"Veterinarians"},"2251":{"n":"Pharmacists","tb":"3","kind":"band"},"2252":{"n":"Optometrists","tb":"3","kind":"band"},"2253":{"n":"Dental practitioners","tb":"3","kind":"other"},"2254":{"n":"Medical radiographers","tb":"3","kind":"band"},"2255":{"n":"Paramedics","tb":"3","kind":"band"},"2256":{"n":"Podiatrists","tb":"3","kind":"band"},"2259":{"n":"Other health professionals not elsewhere classified","tb":"3","kind":"band"},"2311":{"1":52600,"2":40600,"n":"Higher education teaching professionals"},"2312":{"n":"Further education teaching professionals","tb":"3","kind":"other"},"2313":{"n":"Secondary education teaching professionals","tb":"3","kind":"teach"},"2314":{"n":"Primary education teaching professionals","tb":"3","kind":"teach"},"2315":{"n":"Nursery education teaching professionals","tb":"3","kind":"teach"},"2316":{"n":"Special and additional needs education teaching professionals","tb":"3","kind":"teach"},"2317":{"1":36200,"2":30100,"n":"Teachers of English as a foreign language"},"2319":{"1":33400,"2":27100,"n":"Teaching professionals not elsewhere classified"},"2321":{"n":"Head teachers and principals","tb":"3","kind":"teach"},"2322":{"1":43900,"2":34900,"n":"Education managers"},"2323":{"1":42200,"2":35700,"n":"Education advisers and school inspectors"},"2324":{"n":"Early education and childcare services managers","1a":33400,"2aa":25000},"2329":{"1":40600,"2":30000,"n":"Other educational professionals not elsewhere classified"},"2411":{"1":59400,"2":37000,"n":"Barristers and judges"},"2412":{"1":51600,"2":39000,"n":"Solicitors and lawyers"},"2419":{"1":33400,"2":25100,"n":"Legal professionals not elsewhere classified"},"2421":{"1":49200,"2":36900,"n":"Chartered and certified accountants"},"2422":{"1":45800,"2":34200,"n":"Finance and investment analysts and advisers"},"2423":{"1":48500,"2":35400,"n":"Taxation experts"},"2431":{"1":50200,"2":36000,"n":"Management consultants and business analysts"},"2432":{"1":50100,"2":39900,"n":"Marketing and commercial managers"},"2433":{"1":55100,"2":40700,"n":"Actuaries, economists and statisticians"},"2434":{"1":38800,"2":31500,"n":"Business and related research professionals"},"2435":{"1":58200,"2":38600,"n":"Professional/chartered company secretaries"},"2439":{"1":56600,"2":43200,"n":"Business, research and administrative professionals not elsewhere classified"},"2440":{"1":56500,"2":43300,"n":"Business and financial project management professionals"},"2451":{"1":47600,"2":37800,"n":"Architects"},"2452":{"1":35800,"2":28200,"n":"Chartered architectural technologists, planning officers and consultants"},"2453":{"1":48600,"2":38500,"n":"Quantity surveyors"},"2454":{"1":43800,"2":36000,"n":"Chartered surveyors"},"2455":{"1":44300,"2":36600,"n":"Construction project managers and related professionals"},"2461":{"n":"Social workers","tb":"3","kind":"band"},"2462":{"1":35700,"2":29400,"n":"Probation officers"},"2464":{"1":38000,"2":34500,"n":"Youth work professionals"},"2469":{"1":39700,"2":33500,"n":"Welfare professionals not elsewhere classified"},"2471":{"1":34800,"2":26400,"n":"Librarians"},"2472":{"1":33400,"2":29600,"n":"Archivists, conservators and curators"},"2481":{"1":41300,"2":34100,"n":"Quality control and planning engineers"},"2482":{"1":48200,"2":38100,"n":"Quality assurance and regulatory professionals"},"2483":{"1":40900,"2":34100,"n":"Environmental health professionals"},"2491":{"1":39600,"2":32200,"n":"Newspaper, periodical and broadcast editors"},"2492":{"1":34000,"2":25500,"n":"Newspaper and periodical broadcast journalists and reporters"},"2493":{"1":37000,"2":30100,"n":"Public relations professionals"},"2494":{"1":46000,"2":37200,"n":"Advertising accounts managers and creative directors"},"3111":{"n":"Laboratory technicians","1a":33400,"2aa":25000},"3112":{"n":"Electrical and electronics technicians","1a":39300,"2aa":30800},"3113":{"n":"Engineering technicians","1a":42500,"2aa":34700},"3114":{"n":"Building and civil engineering technicians","1a":33400,"2aa":27900},"3115":{"n":"Quality assurance technicians","1a":33400,"2aa":26500},"3116":{"n":"Planning, process and production technicians","1a":34800,"2aa":28700},"3119":{"n":"Science, engineering and production technicians not elsewhere classified","1a":34600,"2aa":28000},"3120":{"n":"CAD, drawing and architectural technicians","1a":33800,"2aa":28700},"3131":{"n":"IT operations technicians","1a":35200,"2aa":27700},"3132":{"n":"IT user support technicians","1a":33400,"2aa":27700},"3133":{"n":"Database administrators and web content technicians","1a":34600,"2aa":29200},"3211":{"n":"Dispensing opticians","1a":33400,"2aa":25100},"3212":{"n":"Pharmaceutical technicians","1a":33400,"2aa":25000},"3213":{"n":"Medical and dental technicians","tb":"3a","kind":"band"},"3214":{"n":"Complementary health associate professionals","2a":31300},"3219":{"n":"Health associate professionals not elsewhere classified","tb":"3a","kind":"band"},"3221":{"n":"Youth and community workers","1a":33400,"2aa":26500},"3222":{"n":"Child and early years officers","1a":33400,"2aa":25400},"3223":{"n":"Housing officers","1a":33400,"2aa":27800},"3224":{"n":"Counsellors","1a":33400,"2aa":26200},"3229":{"n":"Welfare and housing associate professionals not elsewhere classified","1a":33400,"2aa":25400},"3231":{"n":"Higher level teaching assistants","tb":"3a","kind":"other"},"3232":{"n":"Early education and childcare practitioners","1a":33400,"2aa":25000},"3240":{"n":"Veterinary nurses","1a":33400,"2aa":25000},"3312":{"n":"Police officers (sergeant and below)","1a":46900,"2aa":36700},"3313":{"n":"Fire service officers (watch manager and below)","1a":42100,"2aa":37600},"3314":{"n":"Prison service officers (below principal officer)","1a":38800,"2aa":31600},"3319":{"n":"Protective service associate professionals not elsewhere classified","1a":41100,"2aa":33200},"3411":{"n":"Artists","1a":38200,"2aa":26600},"3412":{"n":"Authors, writers and translators","1a":36100,"2aa":29800},"3413":{"n":"Actors, entertainers and presenters","1a":33400,"2aa":25000},"3414":{"n":"Dancers and choreographers","1a":33400,"2aa":28500},"3415":{"1":37500,"2":30100,"n":"Musicians"},"3416":{"1":38100,"2":28800,"n":"Arts officers, producers and directors"},"3417":{"n":"Photographers, audio-visual and broadcasting equipment operators","1a":33400,"2aa":25400},"3421":{"n":"Interior designers","1a":35200,"2aa":29600},"3422":{"n":"Clothing, fashion and accessories designers","1a":36500,"2aa":29100},"3429":{"n":"Design occupations not elsewhere classified","1a":39300,"2aa":29800},"3433":{"n":"Fitness and wellbeing instructors","1a":33400,"2aa":25000},"3511":{"1":80400,"2":64100,"n":"Aircraft pilots and air traffic controllers"},"3512":{"n":"Ship and hovercraft officers","1a":58300,"2aa":39100},"3520":{"n":"Legal associate professionals","1a":33400,"2aa":26400},"3531":{"1":52400,"2":40000,"n":"Brokers"},"3532":{"n":"Insurance underwriters","1a":36500,"2aa":29800},"3533":{"n":"Financial and accounting technicians","1a":48700,"2aa":32900},"3534":{"1":44700,"2":34800,"n":"Financial accounts managers"},"3541":{"n":"Estimators, valuers and assessors","1a":35300,"2aa":28600},"3542":{"n":"Importers and exporters","1a":35700,"2aa":29800},"3543":{"n":"Project support officers","1a":33900,"2aa":28900},"3544":{"n":"Data analysts","1a":34900,"2aa":28600},"3549":{"n":"Business associate professionals not elsewhere classified","1a":33400,"2aa":25500},"3551":{"n":"Buyers and procurement officers","1a":35500,"2aa":29300},"3552":{"n":"Business sales executives","1a":36700,"2aa":29300},"3553":{"n":"Merchandisers","1a":33400,"2aa":25200},"3554":{"n":"Advertising and marketing associate professionals","1a":33400,"2aa":26300},"3555":{"n":"Estate agents and auctioneers","1a":33400,"2aa":25000},"3556":{"1":55200,"2":40500,"n":"Sales accounts and business development managers"},"3557":{"n":"Events managers and organisers","1a":33400,"2aa":25000},"3560":{"n":"Public services associate professionals","1a":39500,"2aa":34000},"3571":{"n":"Human resources and industrial relations officers","1a":33400,"2aa":27100},"3572":{"n":"Careers advisers and vocational guidance specialists","1a":33400,"2aa":26700},"3573":{"n":"Information technology trainers","1a":40000,"2aa":32100},"3574":{"n":"Other vocational and industrial trainers","1a":34500,"2aa":28200},"3581":{"n":"Inspectors of standards and regulations","1a":34400,"2aa":30000},"3582":{"n":"Health and safety managers and officers","1a":42500,"2aa":34800},"4111":{"n":"National government administrative occupations","1a":33400,"2aa":25900},"4112":{"n":"Local government administrative occupations","1a":33400,"2aa":26000},"4113":{"n":"Officers of non-governmental organisations","1a":33400,"2aa":25000},"4121":{"n":"Credit controllers","1a":33400,"2aa":25200},"4122":{"n":"Book-keepers, payroll managers and wages clerks","1a":33400,"2aa":25400},"4124":{"n":"Finance officers","1a":33400,"2aa":25600},"4129":{"n":"Financial administrative occupations not elsewhere classified","1a":33400,"2aa":25000},"4132":{"n":"Pensions and insurance clerks and assistants","1a":33400,"2aa":25000},"4134":{"n":"Transport and distribution clerks and assistants","1a":33400,"2aa":25900},"4141":{"n":"Office managers","1a":37400,"2aa":30000},"4143":{"n":"Customer service managers","1a":35200,"2aa":27600},"4151":{"n":"Sales administrators","1a":33400,"2aa":25000},"4159":{"n":"Other administrative occupations not elsewhere classified","1a":33400,"2aa":25000},"4214":{"n":"Company secretaries and administrators","1a":33400,"2aa":27100},"4215":{"n":"Personal assistants and other secretaries","1a":33400,"2aa":27400},"5111":{"n":"Farmers","1a":34100,"2aa":28200},"5112":{"n":"Horticultural trades","1a":33400,"2aa":25000},"5113":{"n":"Gardeners and landscape gardeners","1a":33400,"2aa":25000},"5114":{"n":"Groundsmen and greenkeepers","1a":33400,"2aa":25000},"5119":{"n":"Agricultural and fishing trades not elsewhere classified","1a":33400,"2aa":25000},"5211":{"n":"Sheet metal workers","1a":33400,"2aa":26800},"5212":{"n":"Metal plate workers, smiths, moulders and related occupations","1a":36700,"2aa":29200},"5213":{"n":"Welding trades","1a":34900,"2aa":29500},"5214":{"n":"Pipe fitters","1a":46000,"2aa":40400},"5221":{"n":"Metal machining setters and setter-operators","1a":34600,"2aa":28500},"5222":{"n":"Tool makers, tool fitters and markers-out","1a":38400,"2aa":33400},"5223":{"n":"Metal working production and maintenance fitters","1a":39300,"2aa":29900},"5224":{"n":"Precision instrument makers and repairers","1a":33400,"2aa":28300},"5225":{"n":"Air-conditioning and refrigeration installers and repairers","1a":41100,"2aa":35500},"5231":{"n":"Vehicle technicians, mechanics and electricians","1a":35500,"2aa":27900},"5232":{"n":"Vehicle body builders and repairers","1a":33400,"2aa":27600},"5233":{"n":"Vehicle paint technicians","1a":33400,"2aa":29600},"5234":{"n":"Aircraft maintenance and related trades","1a":45000,"2aa":34800},"5235":{"n":"Boat and ship builders and repairers","1a":33700,"2aa":29600},"5236":{"n":"Rail and rolling stock builders and repairers","1a":57000,"2aa":38800},"5241":{"n":"Electricians and electrical fitters","1a":38800,"2aa":31500},"5242":{"n":"Telecoms and related network installers and repairers","1a":36700,"2aa":31700},"5243":{"n":"TV, video and audio servicers and repairers","1a":33400,"2aa":25100},"5244":{"n":"Computer system and equipment installers and servicers","1a":35100,"2aa":26700},"5245":{"n":"Security system installers and repairers","1a":36300,"2aa":28800},"5246":{"n":"Electrical service and maintenance mechanics and repairers","1a":39700,"2aa":33800},"5249":{"n":"Electrical and electronic trades not elsewhere classified","1a":45800,"2aa":35600},"5250":{"n":"Skilled metal, electrical and electronic trades supervisors","1a":42400,"2aa":36500},"5311":{"n":"Steel erectors","1a":35000,"2aa":29500},"5312":{"n":"Stonemasons and related trades","1a":33400,"2aa":28500},"5313":{"n":"Bricklayers","1a":33400,"2aa":25000},"5314":{"n":"Roofers, roof tilers and slaters","1a":33400,"2aa":25300},"5315":{"n":"Plumbers and heating and ventilating installers and repairers","1a":38100,"2aa":31400},"5316":{"n":"Carpenters and joiners","1a":33400,"2aa":27800},"5317":{"n":"Glaziers, window fabricators and fitters","1a":33400,"2aa":25800},"5319":{"n":"Construction and building trades not elsewhere classified","1a":33400,"2aa":27300},"5321":{"n":"Plasterers","1a":34200,"2aa":29500},"5322":{"n":"Floorers and wall tilers","1a":33400,"2aa":25400},"5323":{"n":"Painters and decorators","1a":33400,"2aa":27800},"5330":{"n":"Construction and building trades supervisors","1a":41800,"2aa":34600},"5411":{"n":"Upholsterers","1a":33400,"2aa":25000},"5412":{"n":"Footwear and leather working trades","1a":33400,"2aa":25000},"5413":{"n":"Tailors and dressmakers","1a":33400,"2aa":25000},"5419":{"n":"Textiles, garments and related trades not elsewhere classified","1a":33400,"2aa":25000},"5421":{"n":"Pre-press technicians","1a":33400,"2aa":25000},"5422":{"n":"Printers","1a":33400,"2aa":26200},"5423":{"n":"Print finishing and binding workers","1a":33400,"2aa":25000},"5431":{"n":"Butchers","1a":33400,"2aa":25000},"5432":{"n":"Bakers and flour confectioners","1a":33400,"2aa":25000},"5433":{"n":"Fishmongers and poultry dressers","1a":33400,"2aa":25000},"5434":{"n":"Chefs","1a":33400,"2aa":25000},"5436":{"n":"Catering and bar managers","1a":33400,"2aa":25000},"5441":{"n":"Glass and ceramics makers, decorators and finishers","1a":33400,"2aa":25400},"5442":{"n":"Furniture makers and other craft woodworkers","1a":33400,"2aa":25000},"5443":{"n":"Florists","1a":33400,"2aa":25000},"5449":{"n":"Other skilled trades not elsewhere classified","1a":33400,"2aa":25800},"6111":{"n":"Early education and childcare assistants","1a":33400,"2aa":25000},"6112":{"n":"Teaching assistants","tb":"3a","kind":"other"},"6113":{"n":"Educational support assistants","tb":"3a","kind":"other"},"6114":{"n":"Childminders","1a":33400,"2aa":25000},"6116":{"n":"Nannies and au pairs","2a":31300},"6117":{"n":"Playworkers","1a":33400,"2aa":25000},"6129":{"n":"Animal care services occupations not elsewhere classified","1a":33400,"2aa":25000},"6131":{"n":"Nursing auxiliaries and assistants","tb":"3a","kind":"band"},"6132":{"n":"Ambulance staff (excluding paramedics)","tb":"3a","kind":"band"},"6133":{"n":"Dental nurses","tb":"3a","kind":"band"},"6134":{"n":"Houseparents and residential wardens","1a":33400,"2aa":25000},"6135":{"n":"Care workers and home carers","1a":33400,"2aa":25000},"6136":{"n":"Senior care workers","1a":33400,"2aa":25000},"6213":{"n":"Air travel assistants","1a":33400,"2aa":25000},"6214":{"n":"Rail travel assistants","1a":41300,"2aa":35400},"6232":{"n":"Caretakers","2a":31300},"6250":{"n":"Bed and breakfast and guest house owners and proprietors","2a":31300},"6311":{"n":"Police community support officers","1a":33400,"2aa":31600},"7115":{"n":"Vehicle and parts salespersons and advisers","2a":31300},"7124":{"n":"Market and street traders and assistants","1a":33400,"2aa":25000},"7125":{"n":"Visual merchandisers and related occupations","2a":31300},"7129":{"n":"Sales related occupations not elsewhere classified","2a":31300},"7131":{"n":"Shopkeepers and owners - retail and wholesale","1a":33700,"2aa":27200},"7132":{"n":"Sales supervisors - retail and wholesale","1a":33400,"2aa":25000},"7214":{"n":"Market research interviewers","1a":33400,"2aa":25000},"7220":{"n":"Customer service supervisors","1a":34200,"2aa":28900},"8113":{"n":"Chemical and related process operatives","1a":33400,"2aa":26700},"8115":{"n":"Metal making and treating process operatives","2a":31300},"8133":{"n":"Energy plant operatives","1a":41500,"2aa":30100},"8134":{"n":"Water and sewerage plant operatives","1a":38000,"2aa":31300},"8143":{"n":"Routine inspectors and testers","1a":33400,"2aa":26600},"8215":{"n":"Driving instructors","1a":39500,"2aa":33300},"8232":{"n":"Marine and waterways transport operatives","1a":38300,"2aa":26300},"9119":{"n":"Fishing and other elementary agriculture occupations not elsewhere classified","1a":33400,"2aa":25000},"9249":{"n":"Elementary sales occupations not elsewhere classified","1a":33400,"2aa":27500},"9252":{"n":"Warehouse operatives","2a":31300}},"roles":{"2211":{"England":[["Foundation year 1 (F1)",36616,40],["Foundation year 2 (F2)",42008,40],["Specialty registrar (StR) at ST/CT1-2",49909,40],["Specialty registrar (StR) at CT3/ST3-5",61825,40],["Specialty doctor",59175,40],["Salaried General practitioner (GP)",73113,40],["Specialist doctor",96990,40],["Consultant",105504,40]],"Scotland":[["Foundation year 1 (F1)",34500,40],["Foundation year 2 (F2)",42794,40],["Specialty registrar (StR)",45504,40],["Specialty doctor",47905,40],["Salaried General practitioner (GP)",74192,40],["Consultant",107144,40]],"Wales":[["Foundation year 1 (F1)",33307,40],["Foundation year 2 (F2)",41073,40],["Specialty registrar (StR) at ST/CT1-2",43821,40],["Specialty registrar (StR) at CT/ST3 and above",43821,40],["Specialty doctor",59727,40],["Salaried General practitioner (GP)",76079,40],["Consultant",106000,37.5]],"Northern Ireland":[["Foundation year 1 (F1)",29566,40],["Foundation year 2 (F2)",36371,40],["Specialty registrar (StR) at ST/CT1-2",38780,40],["Specialty registrar (StR) at CT/ST3 and above",44283,40],["Specialty doctor (new 2021 contract)",52530,40],["Salaried General practitioner (GP)",69974,40],["Specialist (new 2021 contract))",83945,40],["Consultant",94127,40]]},"2253":{"England":[["Dental foundation training",38472,35],["Dental core training (hospital dental services)",49909,40],["Dental specialty training",61825,40],["Band A posts (for example, Community practitioner)",50512,37.5],["Band B posts (for example, Senior dental officer)",78573,37.5],["Band C posts (for example, Specialist / managerial posts)",94007,37.5],["Consultant",105504,40]],"Scotland":[["Dental foundation training (Hospital dental services) known as Vocational Training in Scotland",39603,35],["Dental core training",50538,40],["Band A posts (for example, Community practitioner)",52035,40],["Band B posts (for example, Senior dental officer)",80942,40],["Band C posts (for example, Specialist / managerial posts)",96841,40]],"Wales":[["Dental foundation training (Hospital dental services)",38292,40],["Dental core training",41269,40],["Band A posts (for example, Community practitioner)",50789,40],["Band B posts (for example, Senior dental officer)",79003,40],["Band C posts (for example, Specialist / managerial posts)",94525,40],["Consultant",106000,37.5]],"Northern Ireland":[["Dental foundation year two training (Hospital dental services)",36371,40],["Dental specialty training",38780,40],["Community Dental Officer",47655,37.5],["Senior community dental officer)",74129,37.5],["Specialist Community Dentist",88686,37.5],["Assistant Community Clinical Director",88686,37.5],["Community Clinical Director",88686,37.5],["Administrative dentists: Dental Officer",43738,37],["Senior Dental Officer",62500,37],["Assistant clinical Director",83051,37],["Clinical Director",83051,37],["Consultant Northern Ireland",94127,40]]},"2312":{"England":[["Unqualified lecturer",22387,40],["Qualified lecturer",27786,40],["Advanced teaching and training",41905,40],["Leadership & management",41905,40]],"Scotland":[["Lecturer",27786,40],["Senior lecturer",41905,40]],"Wales":[["Instructor / demonstrator and associate lecturer",24048.75,40],["Main grade lecturer",30619.64,40],["Upper pay spine",44010.49,40],["Management",47696.57,40]],"Northern Ireland":[["Lecturer",30000,40],["Principal lecturer",52361,40],["Heads of Departments",55339,40]]}},"band":[["Band 3",24071,26869,24433,22816],["Band 4",26530,29116,26928,25147],["Band 5",29970,31892,30420,28407],["Band 6",37338,39912,37898,35392],["Band 7",46148,48788,46840,43742],["Band 8a",53755,60126,54550,50952],["Band 8b",62215,70986,63150,58972],["Band 8c",74290,83837,75405,70417],["Band 8d",88168,99534,89491,83571],["Band 9",105385,117732,106967,99891]],"teach":[["Unqualified teachers / Probationers",21731,23140,25758,27252,33594,21812,null],["Qualified teachers",31650,33075,36413,38766,40305,32433,30000],["Chartered teachers",null,null,null,null,52158,null,null],["Principal teachers",null,null,null,null,55155,null,null],["Leadership group",49781,51151,53731,59186,null,50653,47241],["Leading practitioner",50025,51403,53994,59478,null,50902,null],["Head teacher",56316,57693,60266,65731,62556,57304,53309]]}
+const nations=['England','Scotland','Wales','Northern Ireland']
+const includesCode=(codes)=>codes.split(' ').includes(a.soc)
+function payInfo(start,d,newer,long){
+let job=/^\d{4}$/.test(a.soc||'')?rates.db[a.soc]:null,extra='',notes=[],group=1,annual,base=37.5,table='',factor,minimum,row,description=''
+const short=newer&&!long
+if(!job||!start)return {extra,group:5,notes:[!job?'Enter a recognised four-digit SOC 2020 code from your sponsorship record.':'Add your visa start date under Residence.'],description:job?job.n:'',table:''}
+let care=includesCode('6135 6136'),national=!!job.tb
+let lower=start<'2024-04-04'&&start>='2020-12-01'&&a.route==1&&d<(newer?'2035-04-04':'2030-04-04')
+const transitionPossible=d<(newer?'2035-04-04':'2030-04-04')
+if(!national&&transitionPossible&&(start<'2020-12-01'||a.route!=1||start>='2024-04-04'&&start<'2025-01-01')){
+extra+=select('transition','Did you get Skilled Worker permission under the rules before 4 April 2024 and keep it continuously?',yes,'This can apply if you applied before the change and received a decision later.')
+lower=a.transition==1
+if(![1,2].includes(+a.transition))notes.push('Your first Skilled Worker grant affects the pay calculation. Check your decision letter.')
+}
+if(!lower&&includesCode('1171 1231 1232 2113 2114 3111 3211 3212 6135 6136')){
+extra+=select('health','Is this job sponsored under the Health and Care Worker scheme?',yes,'Some employers and health roles qualify for a different rate.')
+if(a.health==1)lower=true
+if(a.health!=2)notes.push('Check that the employer and role meet the Health and Care conditions in SW A1.1.')
+}
+if(short&&(care||national)){
+let q=care?'For all five years, were you sponsored only in care or eligible health and education jobs?':job.tb==='3'?'Were all five years in eligible professional health or teaching roles?':'Were all five years in eligible health or education support roles?'
+extra+=select('whole',q,yes,'If your roles changed and you are unsure, choose Unsure for a review.')
+if(a.whole==1){
+if(job.tb==='3')group=2
+else{
+extra+=select('beforeMay','Does that period include a visa you applied for before 12 May 2025?')
+if(a.beforeMay==1)group=care?4:3
+else if(a.beforeMay!=2)group=5
+}
+}else if(a.whole!=2)group=5
+if(group===4)extra+=input('earned','Pay from your sponsor over the previous 12 months (£)','number','Use the 12 months ending on the date checked.')
+}
+if(short){
+row=group===5?'':group===4?'A':group===2||group===3?'B':lower?'C':'D'
+minimum=group===5?null:group===1?50271:25000
+}else{
+let listed=includesCode('1212 1232 2111 2112 2115 2142 3111 3212 3411 3414 3415 3416 5119 5213 5235 5312 5313 5314 5316 5319 6129 6131 6135 6136 9119')
+if(listed&&job.tb!=='3'){
+extra+=select('listed','Was your latest visa sponsored for a job on the Immigration Salary List or a previous shortage list?',yes,'This can depend on the duties, location and date of sponsorship.')
+if(a.listed!=2)notes.push('Check your original sponsorship details. List eligibility can depend on the specific job, location and grant date.')
+}
+let discount=listed&&a.listed==1
+row=job.tb==='3'||lower&&discount?'D':lower?'C':discount?'B':'A'
+minimum={A:41700,B:33400,C:31300,D:25000}[row]
+if(start<'2020-12-01'&&includesCode('2111 2112 2113 2114 2115 2119 2162 2311'))notes.push('An earlier Tier 2 research or university post may have special pay rules. Check your sponsorship history.')
+}
+if(!national){
+table=lower?(job[2]?'2':job['2aa']?'2aa':'2a'):(job[1]?'1':'1a')
+annual=job[table]
+description=lower?'Lower rate':'Standard rate'
+if(!annual){notes.push('No rate matches this code and visa history. Check whether your role is eligible.');table=''}
+if(table==='2a'||(table==='1a'||table==='2aa')&&start>='2025-07-22'||a.soc==='9119')notes.push('This job has additional sponsorship restrictions. Check your role and visa history.')
+}else{
+table=job.tb
+description='National pay scale'
+let teaching=job.kind==='teach'||a.soc==='2312',areas=job.kind==='teach'?['England outside London and the fringe','London fringe','Outer London','Inner London','Scotland','Wales','Northern Ireland']:nations
+if(includesCode('3231 6112 6113')){
+if(a.soc==='3231')extra+=select('sen','Is this a special educational needs classroom assistant post?')
+annual=a.soc==='3231'?(a.sen==1?25147:a.sen==2?23656:null):23656
+teaching=true
+}else{
+extra+=select('nation','Where is your job based?',areas)
+let choices=rates[job.kind]||rates.roles[a.soc==='2212'?'2211':a.soc]?.[areas[a.nation-1]]
+if(choices&&a.nation){
+extra+=select('band',job.kind==='band'?'What is your pay band?':'What is your grade or role?',choices.map(v=>v[0]))
+let choice=choices[a.band-1]
+if(choice){
+if(rates[job.kind]){
+annual=choice[a.nation];table+=' / '+(teaching?'5':'4')
+if(!teaching&&a.nation==2)base=37
+if(a.soc==='2226'&&a.nation==2)notes.push('Scottish educational psychologists may have a separate pay scale.')
+if(!teaching&&a.band<=2&&a.soc!=='6131'&&start>='2025-07-22')notes.push('Check whether your grant permits sponsorship in this band.')
+}else{annual=choice[1];base=choice[2]}
+}
+}
+}
+if(teaching){
+extra+=input('fte','Percentage of a full-time post','number','Enter 100 for full time or 80 for four days in a five-day role.')
+factor=a.fte>0&&a.fte<=100?a.fte/100:null
+base=null
+}
+if(a.soc==='2253'&&a.nation==4&&a.band==1){base=null;notes.push('The published dental foundation rate does not specify reference hours for this post. Confirm the working pattern with your sponsor.')}
+if(!annual)notes.push('Your pay scale needs a valid role and location. If none fits, get advice before relying on a result.')
+}
+if(base)factor=a.hours>0&&a.hours<=168?a.hours/base:null
+let rate=annual&&factor?Math.ceil(annual*factor*100-1e-7)/100:null
+let floor=minimum,target=rate&&floor?Math.max(rate,floor):null
+if(a.hours>48){notes.push('The pay calculation needs a separate check for working patterns above 48 hours.');target=null}
+if(notes.some(v=>/first Skilled|original sponsorship|employer and role/.test(v)))target=null
+return {group,extra,notes,description,job,base,annual,rate,floor,target,table,rule:(short?'SW 23A.3':'SW 24.3')+(row?' · '+row:'')}
+}
+function ratePanel(p){
+if(!p.job)return hint((p.description?p.description+' · ':'')+p.notes[0])
+let text='<b>'+a.soc+' · '+p.job.n+'</b><small>'+p.description+(p.table?' · Table '+p.table:'')+' · '+p.rule+'</small>'
+if(p.description==='Lower rate'&&p.base&&a.route==1&&a.start<'2024-04-04')text+='<small>Based on continuous Skilled Worker permission under the rules before 4 April 2024.</small>'
+if(p.annual)text+=metric('Published rate'+(p.base?' ('+p.base+' hours)':' (full time)'),money(p.annual))
+if(p.rate)text+=metric('Rate for your hours',money(p.rate))
+if(p.floor)text+=metric('Minimum for this route',money(p.floor))
+if(p.target)text+='<hr>'+metric('Annual salary needed',money(p.target))+'<small>We use the higher of the two requirements. Only the job rate changes with your working hours.</small>'
+if(p.target&&payUsed()>0)text+=+payUsed()>=p.target?'<b>Pay target met</b>':metric('Annual shortfall',money(p.target-payUsed()))
+if(p.notes.length)text+='<small>'+p.notes.join(' ')+'</small>'
+return '<div class="hint data">'+text+'<small>Rates checked 14 December 2026. <a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-skilled-occupations" target="_blank">Official pay tables</a></small></div>'
+}
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+sky.innerHTML=`<defs><linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".28" stop-color="white"/></linearGradient><mask id="m"><rect width="600" height="254" fill="url(#fade)"/></mask></defs><g mask="url(#m)">
+<path fill="#ffffff99" d="M68 100q8-13 27-11q15-29 38-6q25-3 29 17M452 74q12-17 27-13q21-39 46-5q25-3 36 18M253 122q13-15 22-12q21-33 44 0q20-2 21 12"/>
+<g fill="#bad4f5">${repeat(40,i=>`<rect x="${i*16}" y="${142+30*Math.sin(i*5)}" width="18" height="100"/>`)}<path d="M544 160L568 39L578 160M245 170Q257 46 279 170"/></g>
+<g stroke="#699cda" fill="none"><g transform="translate(157 146)"><circle r="74" stroke-width="2"/><circle r="69"/>${repeat(32,i=>`<g transform="rotate(${i*11.25})"><path d="M0 0L0 -69L14 -73" stroke-width=".6"/><ellipse cy="-75" rx="4" ry="2.6" fill="#91b7ea"/></g>`)}<path d="M-22 78L0 0L27 78" stroke-width="5"/><circle r="6" fill="#6895cf"/></g>
+<path d="M235 53q6-1 10 5q2-7 10-8M269 35q5 0 8 4q3-6 9-6M296 74q7 0 10 5q3-6 9-6" stroke-width="2"/>
+</g><g stroke="#487fc0" fill="#91b9eb"><path d="M210 225V169H600V225Z"/>${repeat(16,i=>`<g transform="translate(${212+i*25} 162)"><path d="M0 60V0H5V-9L8-23L11-9V0H25V60"/>${repeat(3,j=>`<path d="M${5+j*7} 52v-37" stroke-width="3"/>`)}</g>`)}
+<g transform="translate(353 0)"><path d="M0 224V87H40V224" fill="#7daae4"/><path d="M-4 86L6 64H9V45L17 27L20 3L23 27L31 45V64H34L44 86" fill="#568ace"/><path d="M7 47H33M5 64H35M-3 84H43M-3 128H43M-3 135H43" stroke-width="4"/><rect y="89" width="40" height="36"/><circle cx="20" cy="107" r="15" fill="#edf6ff" stroke-width="2"/><path d="M12 102L20 107L24 96" fill="none" stroke-width="2"/>${repeat(6,i=>`<path d="M${5+i*6} 141v75" stroke-width="3"/>`)}</g>
+<path d="M495 221V120L500 94L505 120H540L545 94L550 120V221Z" fill="#72a2df"/>${repeat(6,i=>`<path d="M${503+i*8} 130v78" stroke-width="4"/>`)}
+</g><path fill="#a1c6f3" d="M0 221H600V254H0Z"/><path d="M0 210L600 195V236H573Q545 192 497 236H470Q432 194 388 236H357Q321 199 279 236H250Q218 202 172 236H144Q112 207 70 236H0" fill="#477dbd"/><path d="M0 204L600 189" stroke="#477dbd" stroke-width="4"/>${repeat(39,i=>`<path d="M${i*17%600} ${239+i%14}h${12+i%7*6}" stroke="#eaf5ff"/>`)}</g>`
+let a={},trips=[],step=0,show=false
+const switchDay='2027-01-27',today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/London'}).format(new Date()),labels=['Residence','Employment','Absences','Final checks'],yes=['Yes','No','Unsure']
+const fmt=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'—',money=n=>'£'+n.toLocaleString('en-GB',{maximumFractionDigits:2})
+const valid=d=>d&&/^20\d\d-/.test(d)
+function shift(d,y=0,n=0){let x=new Date(d),m=x.getUTCMonth();x.setUTCFullYear(x.getUTCFullYear()+y);if(m!==x.getUTCMonth())x.setUTCDate(0);x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
+function input(k,t,type='date',help='',v=a[k]){return '<label>'+t+'<input data-k="'+k+'" type="'+type+'" '+(type=='number'?'min="0" step="0.01"':type=='date'?'min="2000-01-01" max="2099-12-31"':'maxlength="4" inputmode="numeric"')+' value="'+String(v||'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')+'">'+(help?'<small>'+help+'</small>':'')+'</label>'}
+function select(k,t,opts=yes,help=''){return '<label>'+t+'<select data-k="'+k+'"><option value="">Select an answer</option>'+opts.map((x,i)=>'<option value="'+(i+1)+'" '+(a[k]==i+1?'selected':'')+'>'+x+'</option>').join('')+'</select>'+(help?'<small>'+help+'</small>':'')+'</label>'}
+const pair=(x,y)=>'<div class=pair>'+x+y+'</div>',hint=t=>'<div class=hint>'+t+'</div>',head=(t,p)=>'<div><h2>'+t+'</h2><p>'+p+'</p></div>',metric=(t,v)=>'<div class=metric><span>'+t+'</span><b>'+v+'</b></div>'
+function maternityFields(){
+const r=assess()
+let out=select('mat','Have you taken statutory maternity leave during your qualifying period?',yes,'Include leave in progress. Record any trips outside the UK separately above.')
+if(a.mat!=1)return out
+out+=select('timing','Which applies on '+fmt(r.d)+'?',['I will still be on maternity leave','I returned within the month before this date','I returned earlier','I’m unsure'],'Use your most recent period of maternity leave.')
+if(recent())out+=select('confirmed','Has your sponsor confirmed your normal annual salary on return?')+(a.confirmed==1?input('returnPay','Annual salary on return (£)','number','Use the figure confirmed by your sponsor, excluding maternity pay.'):'')
+if(r.newer&&!r.long&&r.pay.group===4){
+out+=select('reduction','In the 12 months up to '+fmt(r.d)+', how long was your pay reduced or unpaid for maternity leave?',['No reduction','Up to three months','One period longer than three months','Several periods or unsure'])
+if(a.reduction==3)out+=input('priorPay','Earnings in the 12 months ending when the first period of reduced pay began (£)','number')
+}
+return out+hint('Statutory maternity leave in the UK does not use up your allowance for days abroad. Include travel during leave in your trip dates.')
+}
+function recent(){return a.mat==1&&(a.timing==1||a.timing==2)}
+function payUsed(){return recent()?(a.confirmed==1?a.returnPay:null):a.mat==3||a.mat==1&&a.timing!=3?null:a.salary}
+function leaveOutcome(){
+if(a.mat!=1)return ''
+let msg=recent()?(a.confirmed==1?'We used the annual salary your sponsor confirmed for your return, '+money(+a.returnPay)+'.':'Ask your sponsor for written confirmation of your salary on return. Your pay result is pending.'):a.timing==3?'We used your normal annual salary because you returned earlier.':'Confirm when you returned before relying on the pay check.'
+return '<div class=hint><h3>Maternity leave</h3>'+msg+' Days spent in the UK on maternity leave do not count as time abroad. Trips during leave are included.</div>'
+}
+function gate(){
+let first='',count=0
+const controls=fields.querySelectorAll('[data-k]')
+for(let el of controls){
+let k=el.dataset.k,v=el.value
+el.required=k!=='previous'
+el.setCustomValidity('')
+let err=''
+if(k==='display'&&!validName(v))err='Enter a first name or nickname containing at least one letter.'
+if(k==='expiry'&&v&&a.start&&v<a.start)err='Expiry must be on or after your visa start date.'
+if(k==='start'&&v>today)err='Enter a start date on or before today.'
+if(k==='previous'&&v&&v<switchDay)err='This visa must have covered 27 January 2027.'
+if(k==='soc'&&v&&!/^\d{4}$/.test(v)||k==='soc'&&v&&!rates.db[v])err='Enter a recognised four-digit job code.'
+if(['salary','hours','returnPay','fte'].includes(k)&&v&&+v<=0)err='Enter a number above zero.'
+if(k==='hours'&&+v>168)err='Enter no more than 168 hours.'
+if(k==='fte'&&+v>100)err='Enter a percentage no higher than 100.'
+if(k.endsWith('-back')&&v&&trips[k.split('-')[0]].out>v)err='Return must be on or after departure.'
+el.setCustomValidity(err)
+let invalid=!el.validity.valid
+el.setAttribute('aria-invalid',String(invalid&&!!v))
+if(invalid){
+count++
+if(!first)first=err||(!v?'Complete “'+el.closest('label').firstChild.textContent.trim()+'”.':el.validationMessage)
+}
+}
+if(online&&step===0&&!a.consent){count++;first='Please agree to private review or use the offline checker.'}
+let blocked=count>0
+actions.querySelector('.go').disabled=blocked
+steps.querySelectorAll('button').forEach((b,i)=>b.disabled=i>step+(blocked?0:1))
+document.getElementById('missing').textContent=blocked?first:''
+return !blocked
+}
+
+function resetAll(){if(confirm('Clear all answers and start again?')){clearSession();a={};trips=[];go(0)}}
+function go(i){if(i>step&&(i>step+1||!gate()))return;step=i;show=false;draw();card.scrollIntoView({block:'start'})}
+function markup(step){
+let s=''
+if(!step)s=(online?'<div class=hint><b>Private review and automatic saving</b><p>Sravan, the checker owner, will receive your name, report and answers when you select Check eligibility. This includes pay, visa, travel and maternity leave details. The suitability answer stays on this device. Later completed changes update the same report while this page is open. Reports expire after 30 days and are cleared on the next dashboard visit.</p><p>Use Delete saved report before leaving or give your reference to the person who sent you this checker to request removal. For a check without saving, download the <a href="https://ilr-workspace-k73p.mintycuckoo3.chatgpt.site/offline.html" download>offline version</a> and open the file locally.</p><label><input style="display:inline;width:auto;height:auto" id=consent type=checkbox '+(a.consent?'checked':'')+'> I explicitly agree to Sravan storing and reviewing this report, including any maternity leave information I provide.</label></div>':'')+head('Your UK residence','We’ll work out your earliest date from your visa history.')+'<label>First name or nickname<input data-k="display" type="text" maxlength="50" autocomplete="off" value="'+(validName(a.display)?a.display.replaceAll('"','&quot;'):'')+'"><small>A first name or nickname is enough.</small></label>'+pair(input('start','When did your qualifying visa period start?','date','Use the first visa that counts towards settlement. Include any delay before entering the UK under Absences.'),input('expiry','When does your current visa expire?'))+select('route','Which visas have you held during this period?',['Skilled Worker or Tier 2 (General) only','A combination of eligible work visas','Other visas, gaps or unsure'],'Student, Graduate and dependant time does not normally count towards this route.')+(today>switchDay?input('previous','If your visa changed after 27 January 2027, when was the old visa due to expire? (Optional)','date','Only complete this if the visa you held on that day has since changed.'):'')+select('history','Have you ever had a visa or settlement application refused?',['No','Yes','Unsure'],'Include refusals before 27 January 2027.')+(a.history==2?select('kind','Which applications were refused?',['Only other applications, no Skilled Worker settlement refusal','Skilled Worker settlement, all submitted before 27 January 2027','Skilled Worker settlement, at least one submitted on or after 27 January 2027','Unsure'],'Use the date you applied, even if the decision came later. An earlier refusal does not automatically rule you out.'):'')+hint('You must be in the UK with valid permission when you apply. We assume your current visa stays unchanged until its expiry date. If it changes, check the deadline again.')
+if(step===1)s=head('Employment and pay','Enter your job code and contracted pay. We’ll calculate the rate for your hours.')+input('soc','Four-digit SOC 2020 code','text','Use the job code on your Certificate of Sponsorship.').replace('maxlength="4"','maxlength="4" list="jobs" autocomplete="off"')+'<datalist id=jobs>'+Object.entries(rates.db).map(([k,j])=>'<option value="'+k+'">'+j.n+'</option>').join('')+'</datalist>'+pair(input('salary','Gross annual salary (£)','number','Enter your normal guaranteed pay before tax, not temporary maternity pay.'),input('hours','Contracted hours per week','number','Use the weekly hours on your sponsorship record.'))+'<div class=data id=follow></div><div id=payBox aria-live=polite></div>'+select('sponsor','Is your sponsor licensed and able to confirm ongoing employment and qualifying pay?')
+if(step===2)s=head('Absences and leave','Include holidays, work travel and any initial delay in entering the UK.')+trips.map((t,i)=>'<div class=trip><div class=line><b>Absence '+(i+1)+'</b><button class=push onclick="trips.splice('+i+',1);draw()">Remove</button></div>'+pair(input(i+'-out','Left UK','date','',t.out),input(i+'-back','Returned','date','',t.back))+'<label>Reason<select data-k="'+i+'-why"><option value="">Select a reason</option>'+['Holiday or personal','Business travel','Initial entry delay','Potential CR 3.4 exception'].map((v,j)=>'<option value="'+j+'" '+(String(j)===String(t.why)?'selected':'')+'>'+v+'</option>').join('')+'</select></label><small id="days'+i+'"></small></div>').join('')+'<button onclick="trips.push({why:undefined});a.complete=\'\';draw()">＋ Add absence</button>'+select('complete','Is the entire travel record complete, including planned trips up to application?',yes,'Choose Yes with no entries if you have no absences.')+maternityFields()+select('leave','Any other unpaid leave, reduced pay or extended leave from work?',['No','Yes, confirmed compliant and pay unaffected for settlement','Yes, needs review or unsure'],'Leave spent in the UK does not count as travel. Check sponsor compliance and any salary adjustment separately.')+hint('The calculation counts full days abroad in rolling 12-month periods. Overlapping dates count once. Potential exceptions remain included pending review.')
+if(step===3)s=head('Final checks','Answer for the date shown in your assessment.')+select('life','Life in the UK test',['Passed','Confirmed exemption','Not yet passed','Unsure'])+(assess().d>='2027-03-26'?select('english','English speaking and listening evidence',['B2 or higher','Confirmed exemption','Below B2','Unsure'],'B2 applies from 26 March 2027 unless exempt.'):'')+select('issues','Any suitability concerns, overstaying, immigration breaches or criminal history?')+select('complex','Any salary deductions, unusual hours, self-employment or other special circumstances?')+hint('Select Check eligibility to see the rules, any gaps and possible earlier options. You can return to any section.')
+return s}
+function draw(){
+steps.innerHTML=labels.map((l,i)=>'<button onclick="go('+i+')" class="'+(i===step?'active':'')+'"><b>'+(i+1)+'</b>'+l+'</button>').join('')
+let s=markup(step)
+fields.innerHTML='<small>Complete all questions unless marked optional.</small>'+s+'<small id=missing role=status></small>'
+actions.innerHTML=(step?'<button onclick="go('+(step-1)+')">Back</button>':'<small>Step 1 of 4</small>')+'<button class="push go" onclick="'+(step===3?'finish()':'go('+(step+1)+')')+'">'+(step===3?(online?'Check eligibility and save':'Check eligibility'):'Continue')+'</button>'
+update()}
+fields.oninput=e=>{let el=e.target,k=el.dataset.k;if(el.id==='consent'){a.consent=el.checked;if(!a.consent&&session){clearTimeout(saveTimer);message('Updates paused. Select Delete saved report to withdraw.')}gate();return}if(!k)return
+if(k==='soc')for(let name of ['nation','band','whole','health','listed','beforeMay','earned','fte','sen'])delete a[name]
+if(k==='nation')delete a.band
+if(k==='start'||k==='mat'){delete a.timing;delete a.reduction;delete a.confirmed;delete a.returnPay;delete a.priorPay}
+if(k==='timing'||k==='confirmed')delete a.returnPay
+if(k==='timing')delete a.confirmed
+if(k==='reduction')delete a.priorPay
+if(k.includes('-')){let [i,key]=k.split('-');trips[i][key]=el.value}else a[k]=el.value
+show=false;if(['history','mat','timing','confirmed','reduction'].includes(k))draw();else update(!['earned','fte','salary','hours','band','health','listed','transition','sen','sponsor'].includes(k))}
+function finish(){if(step!==3||!gate())return;show=true;update();completeCheck();result.focus();result.scrollIntoView({block:'start'})}
+function travel(start,end){
+let all=new Set(),bad=false,special=false
+trips.forEach((t,i)=>{let ok=valid(t.out)&&valid(t.back)&&t.out<=t.back,n=ok?Math.max(0,(Date.parse(t.back)-Date.parse(t.out))/86400000-1):0
+let el=document.getElementById('days'+i);if(el)el.textContent=ok?n+' full days abroad':'Enter valid departure and return dates.'
+if(!ok){bad=true;return}
+if(t.why==3)special=true
+if(t.out<end&&t.back>end)bad=true
+for(let j=Math.max(Date.parse(start),Date.parse(t.out)+86400000);j<Math.min(Date.parse(t.back),Date.parse(end));j+=86400000)all.add(j)})
+let list=[...all].sort((a,b)=>a-b),max=0,left=0,peak=''
+list.forEach((day,i)=>{let d=new Date(day).toISOString().slice(0,10),cut=Date.parse(shift(d,-1));while(list[left]<=cut)left++;if(i-left+1>max){max=i-left+1;peak=d}})
+return {max,peak,bad,special,total:list.length}}
+
+function assess(){
+let start=valid(a.start)?a.start:null,five=start&&shift(start,5),ten=start&&shift(start,10),early=five&&shift(five,0,-28),d=early&&early>today?early:today,newer=d>=switchDay,late=five&&shift(five,0,28),long=newer&&ten&&d>=shift(ten,0,-28),pay=payInfo(start,d,newer,long),group=pay.group,special=group==2,limited=newer&&!special&&!long
+let expiry=today>switchDay&&valid(a.previous)?a.previous:a.expiry
+let held=start&&start<=switchDay&&valid(expiry)&&expiry>=switchDay?expiry:null
+let refused=a.history==2&&a.kind==3
+if(held&&five&&five<=held&&held>late)late=held
+let extended=held&&five<=held,fail=[],review=[],pass=[],next=[]
+let at=long?ten:five,from=start&&at<=d?shift(d,long?-10:-5):start
+let t=travel(from,d),{floor,rate,target}=pay
+review.push(...pay.notes)
+function check(k,msg,no){if(a[k]==2&&no)fail.push(no);else if(a[k]!=1)review.push(msg)}
+if(!start||start>d)review.push('Enter a valid qualifying start date on or before assessment.')
+else if(d<early)fail.push('Too early for five years. The 28-day window opens on '+fmt(early)+'.')
+else pass.push('Residence length reaches the '+(long?'ten':'five')+'-year window, including up to 28 days early (CR 2).')
+if(start&&start>today)review.push('Your qualifying period starts in the future. Check the visa dates.')
+if(!valid(a.expiry)||a.expiry<start)review.push('Check the current visa expiry date.')
+else if(a.expiry<d){review.push('Your visa expires before the date checked. You may need more permission to stay.');next.push(a.expiry<today?'Your stated expiry has passed. Seek immigration advice promptly.':'Check extension options before '+fmt(a.expiry)+'. The application window does not extend your visa.')}
+if(!a.history||a.history==3)review.push('Check your immigration records for previous refusals.')
+if(a.history==2){
+if(!a.kind||a.kind==4)review.push('Check which application was refused and when it was submitted.')
+else if(!refused)review.push('This refusal does not automatically block the five-year option. Check the reason in the decision letter, especially any concerns about false information or gaps in permission.')
+else if(!limited||today<switchDay)review.push('Check the refusal dates and reasons. The specific restriction concerns Skilled Worker settlement applications submitted from 27 January 2027.')
+}
+if(limited&&start&&start<=switchDay&&today>switchDay&&!a.previous&&held&&d>shift(five,0,28))review.push('Confirm the expiry of the visa held on 27 January 2027 before relying on extra time.')
+next.push('Apply from inside the UK. Check that your Skilled Worker permission is still valid on the day you apply.')
+if(long)review.push('Check the ten-year requirements again before applying, as future rules may change.')
+if(a.route!=1)review.push('Verify the full route history, breaks and qualifying start under SW 21. Mixed histories need manual checking.')
+if(!group||group==5)review.push('Confirm your occupation history and any special pathway.')
+if(limited){
+if(refused&&today>=switchDay)fail.push('SW 19.2(e) bars this limited five-year application following a qualifying refusal.')
+
+
+if(late&&d>late)fail.push('The limited five-year application window ended on '+fmt(late)+' (SW 19.2).')
+
+if(!refused&&late&&d<=late&&a.expiry>=d)next.push('Your estimated five-year deadline is '+fmt(late)+'. Check the visa held on 27 January 2027 before relying on extra time.')
+}
+
+if(newer&&!long&&group==4){
+if(!['6135','6136','6145','6146'].includes(a.soc))review.push('The code does not match the care pathway. Recheck the occupation.')
+if(a.mat==1&&a.reduction==3){
+next.push('For the care worker earnings check, use the 12 months ending at the start of the first period of reduced pay. See SW 23A.7(b).')
+if(!a.priorPay||+a.priorPay<25000)review.push('Check your previous 12 months of sponsor earnings against £25,000 with an adviser.')
+else pass.push('Your earlier 12 months of earnings reached £25,000.')
+}else if(a.mat==1&&a.reduction==2)review.push('Your care worker earnings may be assessed in proportion to the time outside the reduced-pay period. Ask your sponsor for the pay breakdown under SW 23A.7(a).')
+else if(a.mat==1&&a.reduction!=1)review.push('Have your reduced-pay periods checked under SW 23A.7 before relying on the care worker earnings test.')
+else if(!a.earned||+a.earned<25000)review.push('Check whether your care worker earnings meet £25,000 or qualify for a permitted adjustment.')}
+if(newer&&!long&&[2,3,4].includes(+group))review.push('Confirm every grant matches SW 21.2 or 21.3, including the relevant table, cut-off and Skilled Worker history.')
+if(a.hours>48||a.hours>168||a.complex!=2)review.push('Check special pay conditions, deductions and hours under SW 14. Pay for hours above 48 may be restricted.')
+if(a.mat==3||a.mat==1&&![1,2,3].includes(+a.timing))review.push('Confirm maternity leave and return dates with your sponsor so the correct salary can be used.')
+if(recent()&&!(payUsed()>0))review.push('Ask your sponsor to confirm your annual salary on return from maternity leave. We have left your pay check open.')
+if(recent()&&payUsed()>0)next.push('Keep written confirmation of your salary on return from maternity leave. Recheck your pay if you apply later.')
+if(!target||!a.salary||+a.salary<0||!(a.hours>0&&a.hours<=168))review.push('Complete your job code, salary, contracted hours and any follow-up questions. If a rate is unavailable, seek advice.')
+else if(!payUsed()){}
+else if(+payUsed()<target){let gap=money(Math.round((target-payUsed())*100)/100)
+fail.push('Salary is '+gap+' below '+money(target)+' on the figures supplied.')
+if(!long&&(!limited||!refused&&late>=d))next.push('A genuine pay increase of '+gap+' could address the pay gap if effective and evidenced within the window. Recheck the going rate and sponsorship after any job change.')}
+else pass.push('Entered salary meets the higher of '+money(floor)+' and the adjusted rate of '+money(rate)+'.')
+check('sponsor','Confirm sponsor approval, ongoing role and pay.','The ongoing sponsorship and pay confirmation requirement is unmet.')
+if(t.bad||a.complete!=1)review.push('Complete your travel dates and check you are in the UK on the application date.')
+if(t.special||from&&from<'2018-01-11')review.push('Review CR 3 exceptions or older permissions. No days have been exempted automatically.')
+if(t.max>180)(t.special||from<'2018-01-11'?review:fail).push(t.max+' days outside the UK in the 12 months ending '+fmt(t.peak)+'. Check CR 3.4 evidence and reassess your qualifying start.')
+else if(!t.bad&&a.complete==1&&start)pass.push(t.total+' full days abroad. Peak of '+t.max+' in any 12 months'+(t.peak?' ending '+fmt(t.peak):'')+' (CR 3).')
+if(!a.leave||a.leave==3)review.push('Check unpaid leave, sponsor reporting and reduced pay.')
+if(a.life==3)fail.push('Pass the Life in the UK test unless exempt.');else if(![1,2].includes(+a.life))review.push('Confirm Life in the UK evidence.')
+if(d>='2027-03-26'){if(a.english==3)fail.push('B2 speaking and listening required from 26 March 2027 unless exempt.');else if(![1,2].includes(+a.english))review.push('Confirm English evidence at B2 or exemption.')}
+if(a.issues!=2)review.push('Confirm suitability and have any immigration or criminal issues reviewed.')
+if(!long&&newer&&!special&&(pay.job?.tb||includesCode('6135 6136')))next.push('Check whether your full work history meets the special care or health and education provisions. A new job alone cannot establish five years of qualifying history.')
+if(ten&&!long)next.push('The ten-year Skilled Worker milestone is '+fmt(ten)+'. Recheck salary, residence and the rules at that time. This date alone does not guarantee settlement.')
+return {pay,d,newer,five,ten,early,late,long,limited,special,fail,review,pass,next,t,rate,target,floor,start,held}}
+function update(refresh=true){
+let r=assess(),{d,newer,five,ten,early,late,long,limited,special,fail,review,pass,next,t,rate,target,floor,start,held}=r
+if(step===1&&document.getElementById('payBox')){
+if(refresh)document.getElementById('follow').innerHTML=r.pay.extra
+document.getElementById('payBox').innerHTML=ratePanel(r.pay)
+}
+let title=!show&&start?'In progress':!start?'Awaiting details':fail.length?'You don’t meet all the checks':review.length?'A few things to check':'You may qualify'
+statusText.textContent=title
+let rule=!newer?'Earlier five-year rules · SW 24.3':long?'Ten-year rules · SW 24.3':'Five-year rules · SW 23A.3'
+let windowEnd=!five?'—':special?'Table 3 exception':late<switchDay&&!held?'Check permission':fmt(late)
+summaryBox.innerHTML=metric('Date checked',start?fmt(d):'—')+'<hr>'+metric('Five years reached',fmt(five))+metric('Earliest date by residence',fmt(early))+metric('Ten years reached',fmt(ten))+(!start?'':'<small>We check the earliest date based on residence, or today if that date has passed.</small>')+'<hr>'+metric('Peak days abroad',a.complete==1||trips.length?t.max+' / 180':'—')+metric('Salary required',target?money(target):'—')+hint(!start?'Enter your qualifying start date to see your application timeline.':(fail.length?'Finish all sections to see what needs attention.':review.length?'Complete the remaining checks to see your options.':'Your answers look promising. Check your full result below.'))
+gate()
+if(!show&&session&&a.consent)schedule()
+if(!show){result.innerHTML='';return}
+function list(x){return '<ul>'+x.map(v=>'<li>'+v+'</li>').join('')+'</ul>'}
+const hasPay=target&&payUsed()>0
+const gap=hasPay?Math.round((target-payUsed())*100)/100:0
+const hasDays=start&&start<=d&&a.complete==1&&!t.bad
+function gauge(label,value,limit,caption,over){
+return '<div class=gauge><h3>'+label+'</h3><div class=big>'+value+'</div><div class=rail><div style="width:'+Math.min(100,Math.max(0,limit*100))+'%;background:'+(over?'#b94c24':'#008577')+'"></div></div><p>'+caption+'</p></div>'}
+let pay=gauge(recent()?'Annual pay on return':'Your annual pay',hasPay?money(+payUsed())+' <small>Target '+money(target)+'</small>':'More details needed',hasPay?payUsed()/target:0,hasPay?(gap>0?'You are '+money(gap)+' below the amount needed.':gap===0?'You meet the pay target exactly.':'You are '+money(-gap)+' above the pay target.')+' This uses the job code and hours you entered.':'Confirm the outstanding employment or leave details.',gap>0)
+let daysBox=gauge('Most days abroad in 12 months',hasDays?t.max+' <small>of 180 days</small>':'Travel record incomplete',hasDays?t.max/180:0,hasDays?(t.max>180?'You are '+(t.max-180)+' days over the usual limit. Check if an exception applies.':t.max===180?'You are exactly at the usual limit.':'Within the usual limit for the dates entered.')+(t.peak?' Peak period ended '+fmt(t.peak)+'.':'')+' Total full days abroad across the period checked: '+t.total+'.':'Confirm all your trips, including any planned before you apply.',t.max>180)
+let line=(label,date)=>'<div class=event><b>'+date+'</b><span>'+label+'</span></div>'
+let timeline=!start?hint('Enter your visa start date to see when you could apply.'):'<div class=timeline>'+line('Earliest date based on time alone',fmt(early))+line('Five years complete',fmt(five))+(special?'':line('Five-year deadline under the January rules',windowEnd))+line('Ten years complete',fmt(ten))+'</div>'+hint(special?'If all five years qualify under Table 3, the special deadline does not apply. Check your full job history.':(held&&late===held&&late>shift(five,0,28)?'The visa you held on 27 January 2027 may give you until '+fmt(held)+', beyond the usual 28 days.':'The usual deadline is 28 days after five years. A qualifying visa held on 27 January 2027 may give you longer.')+' You must still have valid permission. A visa extension does not automatically move this deadline.')
+let meaning=!start?'Enter your starting date first.':fail.length?'Your answers show a problem for '+fmt(d)+'. See what you can do below.':review.length?'We need more information before we can say whether you may qualify on '+fmt(d)+'.':'Your answers meet the checks covered here for '+fmt(d)+'. Confirm your documents and the latest rules before applying.'
+let explain=x=>x.replace('SW 19.2(e) bars this limited five-year application following a qualifying refusal.','Your previous refusal appears to prevent another application under this five-year option. Get advice before applying again.').replace('The ongoing sponsorship and pay confirmation requirement is unmet.','Your employer needs to confirm your job and pay will continue and hold a valid sponsor licence.').replace('The limited five-year application window ended','The deadline for this five-year option was').replace('Check CR 3.4 evidence and reassess your qualifying start.','Check if any trips can be excluded or if you need to count from a later date.').replace('A genuine pay increase of','A genuine pay rise of').replace('if effective and evidenced within the window','if it takes effect and you can prove it before the deadline').replace('Confirm suitability and have any immigration or criminal issues reviewed.','Tell us about any past immigration or criminal issues. Get advice if you have concerns.').replace('Confirm Life in the UK evidence.','Confirm whether you passed the Life in the UK test or are exempt.').replace('Verify your SOC code and pay against the relevant official table. The rate is supplied by you.','Check your job code and pay rate in the official list.').replace('annual checkpoints','possible years')
+let tasks=fail.concat(review).map(explain).map(x=>x.replace('Verify the full route history, breaks and qualifying start under SW 21. Mixed histories need manual checking.','Check which of your visas count towards settlement and whether any gaps affect your start date.').replace('Confirm the historic permission dates, particularly if a new grant replaced that permission.','Check when your old visa ended, especially if you changed visas.').replace('Check special pay conditions, deductions and hours under SW 14. Pay for hours above 48 may be restricted.','Check how deductions and unusual working hours affect your pay. Some pay for hours above 48 a week may not count.').replace('Confirm whether a qualifying Skilled Worker settlement refusal applies.','Tell us whether you were refused settlement after applying as a Skilled Worker on or after 27 January 2027.').replace('Check the expiry of permission held on 27 January 2027 before ruling out the extended window.','Check when the visa you held on 27 January 2027 expires. You may have more time.'))
+result.innerHTML='<article class="pad report"><div class=tag>Your result · '+fmt(d)+'</div><h2>'+title+'</h2><p>'+meaning+'</p><h3>Your settlement timeline</h3>'+timeline+pair(pay,daysBox)+leaveOutcome()+ratePanel(r.pay)+(tasks.length?'<div><h3>What needs attention</h3>'+list(tasks)+'</div>':'')+'<div><h3>What you can do next</h3>'+list(next.length?next.map(explain):['Check your dates, evidence and sponsor confirmation before you apply.'])+'</div>'+(newer&&!long&&r.pay.group===1?hint('The five-year salary check uses your qualifying annual pay and job rate. You do not need three years at £50,271 under HC 791.'):'')+'<details><summary>Other possible routes before ten years</summary><p>The wider government plans describe routes based on sustained earnings. They are separate from HC 791. We cannot give you an application date from those plans.</p><a href="https://www.gov.uk/government/consultations/earned-settlement/outcome/a-fairer-pathway-to-settlement-government-response-to-the-consultation" target=_blank>Read the government plans</a></details><details><summary>Which rules did we use?</summary><p>'+rule+' · based on the date checked. Rules checked 14 December 2026.</p>'+list(['Minimum annual pay for your category · '+(floor?money(floor):'Not confirmed'),'Job rate adjusted to your hours · '+(rate?money(rate):'Not confirmed'),'Timing · SW 19.2 and 21, continuous residence CR 2–4','Travel assessed from '+fmt(start&&start<=d?(shift(d,long?-10:-5)>start?shift(d,long?-10:-5):start):null)+' to '+fmt(d)].concat(pass,fail,review))+'</details><small>This is an estimate. Only the Home Office can decide your application.</small><div class=line><button onclick="go(0)">Review answers</button><button onclick="window.print()">Print or save as PDF</button></div></article>'}
+draw()</script></html>
